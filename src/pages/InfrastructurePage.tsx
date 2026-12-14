@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { EntityNote, ReportSectionId } from '../domain/types';
 import { emptyEntityNote } from '../domain/defaults';
-import { clusterStats, hostStats } from '../domain/metrics';
+import { clusterStats, datacenterStats, hostStats } from '../domain/metrics';
 import { formatMiB, formatPct } from '../lib/format';
 import { reportSectionTitle, t } from '../lib/i18n';
 import { useWorkspace } from '../store/workspace';
@@ -14,6 +14,7 @@ import { PageHeader, EmptyState, Toggle } from '../components/ui';
 const NOTE_SECTIONS: ReportSectionId[] = [
   'executiveSummary',
   'environment',
+  'datacenters',
   'clusters',
   'hosts',
   'storage',
@@ -130,13 +131,15 @@ function EntitySections({
   onChange,
 }: {
   name: string;
-  type: 'cluster' | 'host';
+  type: 'datacenter' | 'cluster' | 'host';
   note: EntityNote;
   language: 'en' | 'sv';
   stats: Array<{ label: string; value: string }>;
   onToggle: (value: boolean) => void;
   onChange: (patch: Partial<EntityNote>) => void;
 }) {
+  const sectionForType =
+    type === 'datacenter' ? 'datacenters' : type === 'cluster' ? 'clusters' : 'hosts';
   const addField = () =>
     onChange({
       customFields: [
@@ -158,7 +161,7 @@ function EntitySections({
         <div>
           <h3>{name}</h3>
           <div className="entity-meta">
-            <span>{t(language, type === 'cluster' ? 'report.clusterLabel' : 'report.hostLabel')}</span>
+            <span>{t(language, type === 'datacenter' ? 'report.datacenterLabel' : type === 'cluster' ? 'report.clusterLabel' : 'report.hostLabel')}</span>
             <span>{stats.map((item) => `${item.label}: ${item.value}`).join(' · ')}</span>
           </div>
         </div>
@@ -190,7 +193,7 @@ function EntitySections({
             ))}
           </div>
           <ScreenshotUploader
-            section={type === 'cluster' ? 'clusters' : 'hosts'}
+            section={sectionForType}
             entityType={type}
             entityId={name}
             label={t(language, 'infra.screenshots', { type })}
@@ -502,9 +505,11 @@ function DataBrowser() {
 export function InfrastructurePage() {
   const dataset = useWorkspace((state) => state.dataset);
   const settings = useWorkspace((state) => state.settings);
+  const datacenterNotes = useWorkspace((state) => state.datacenterNotes);
   const clusterNotes = useWorkspace((state) => state.clusterNotes);
   const hostNotes = useWorkspace((state) => state.hostNotes);
   const sectionNotes = useWorkspace((state) => state.sectionNotes);
+  const updateDatacenterNote = useWorkspace((state) => state.updateDatacenterNote);
   const updateClusterNote = useWorkspace((state) => state.updateClusterNote);
   const updateHostNote = useWorkspace((state) => state.updateHostNote);
   const setSectionNote = useWorkspace((state) => state.setSectionNote);
@@ -512,6 +517,15 @@ export function InfrastructurePage() {
   const infraTab = useUi((state) => state.infraTab);
   const setInfraTab = useUi((state) => state.setInfraTab);
   const language = settings.language;
+  const datacenterStatsMap = useMemo(() => {
+    if (!dataset) return new Map();
+    return new Map(
+      dataset.datacenters.map((datacenter) => [
+        datacenter,
+        datacenterStats(dataset, datacenter),
+      ]),
+    );
+  }, [dataset]);
   const clusterStatsMap = useMemo(() => {
     if (!dataset) return new Map();
     return new Map(dataset.clusters.map((cluster) => [cluster.name, clusterStats(dataset, cluster.name)]));
@@ -562,6 +576,7 @@ export function InfrastructurePage() {
       />
       <div className="tabs" role="tablist">
         {[
+          ['datacenters', 'infra.tab.datacenters'],
           ['clusters', 'infra.tab.clusters'],
           ['hosts', 'infra.tab.hosts'],
           ['sections', 'infra.tab.sections'],
@@ -579,6 +594,34 @@ export function InfrastructurePage() {
           </button>
         ))}
       </div>
+
+      {infraTab === 'datacenters' ? (
+        <div className="stack">
+          {dataset.datacenters.map((datacenter) => {
+            const note = datacenterNotes[datacenter] ?? emptyEntityNote();
+            const stats = datacenterStatsMap.get(datacenter);
+            return (
+              <EntitySections
+                key={datacenter}
+                name={datacenter}
+                type="datacenter"
+                note={note}
+                language={language}
+                stats={[
+                  { label: t(language, 'report.metric.clusters'), value: String(stats?.clusters ?? 0) },
+                  { label: t(language, 'report.metric.hosts'), value: String(stats?.hosts ?? 0) },
+                  { label: t(language, 'report.metric.vms'), value: String(stats?.vms ?? 0) },
+                  { label: t(language, 'report.metric.vcpu'), value: String(stats?.vcpu ?? 0) },
+                  { label: t(language, 'report.metric.cpu'), value: formatPct(stats?.cpuUsagePct ?? 0, language) },
+                  { label: t(language, 'report.metric.storage'), value: formatMiB(stats?.storageCapacityMiB ?? 0, language) },
+                ]}
+                onToggle={(checked) => updateDatacenterNote(datacenter, { include: checked })}
+                onChange={(patch) => updateDatacenterNote(datacenter, patch)}
+              />
+            );
+          })}
+        </div>
+      ) : null}
 
       {infraTab === 'clusters' ? (
         <div className="stack">

@@ -3,6 +3,7 @@ import { createDemoWorkspace } from '../src/demo/demo';
 import { defaultSettings, localizeReportDefaults, newVeeamJob } from '../src/domain/defaults';
 import {
   clusterStats,
+  datacenterStats,
   environmentStats,
   isReplicaName,
   jobMatchesVm,
@@ -37,6 +38,19 @@ describe('report metrics', () => {
     expect(filtered.vms.length).toBeGreaterThan(0);
     expect(filtered.vms.every((vm) => vm.cluster === 'PROD-CLUSTER')).toBe(true);
     expect(filtered.vms.some((vm) => vm.name.startsWith('APP-'))).toBe(false);
+  });
+
+  it('computes datacenter capacity and inventory rollups', () => {
+    const prod = datacenterStats(scoped, 'PROD');
+    expect(prod.clusters).toBe(1);
+    expect(prod.hosts).toBe(2);
+    expect(prod.vms).toBe(11);
+    expect(prod.datastoreCount).toBe(3);
+    const dr = datacenterStats(scoped, 'DR');
+    expect(dr.clusters).toBe(1);
+    expect(dr.hosts).toBe(2);
+    expect(dr.vms).toBe(8);
+    expect(dr.datastoreCount).toBe(2);
   });
 
   it('computes environment and cluster capacity', () => {
@@ -226,6 +240,29 @@ describe('report document', () => {
     const veeamSvg = diagrams.veeam ? diagramToSvg(diagrams.veeam) : '';
     expect(veeamSvg).toContain('jobb');
     expect(veeamSvg).toContain('refererade');
+  });
+
+  it('renders a datacenter section with notes and custom fields', () => {
+    const document = buildReportDocument({ snapshot: workspace })!;
+    const section = document.sections.find((item) => item.id === 'datacenters');
+    expect(section).toBeDefined();
+    const visible = JSON.stringify(section);
+    expect(visible).toContain('Datacenter · PROD');
+    expect(visible).toContain('Primary production datacenter hosting');
+    expect(visible).toContain('Site / location');
+    expect(visible).toContain('Production site A');
+    const hidden = buildReportDocument({
+      snapshot: {
+        ...workspace,
+        datacenterNotes: {
+          ...workspace.datacenterNotes,
+          PROD: { ...workspace.datacenterNotes.PROD, include: false },
+        },
+      },
+    })!;
+    expect(JSON.stringify(hidden.sections.find((item) => item.id === 'datacenters'))).not.toContain(
+      'Datacenter · PROD',
+    );
   });
 
   it('renders runbook code blocks in HTML-compatible report blocks and Word', async () => {

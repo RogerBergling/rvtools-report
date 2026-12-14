@@ -11,6 +11,7 @@ import { defaultSettings, localizeReportDefaults } from '../domain/defaults';
 import {
   buildObservations,
   clusterStats,
+  datacenterStats,
   environmentStats,
   filterSummary,
   hostStats,
@@ -440,6 +441,125 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
     blocks.push(...sectionNoteBlock(snapshot.sectionNotes, 'environment', language));
     addImages(blocks, screenshotBlock(attachments, (attachment) => attachment.section === 'environment', language));
     sections.push(section('environment', blocks));
+  }
+
+  if (settings.sections.datacenters) {
+    const blocks: ReportBlock[] = [];
+    let includedDatacenters = 0;
+    scoped.datacenters.forEach((datacenter) => {
+      const note = snapshot.datacenterNotes[datacenter];
+      if (note && !note.include) return;
+      if (includedDatacenters > 0) blocks.push({ type: 'pageBreak' });
+      includedDatacenters += 1;
+      const statsForDatacenter = datacenterStats(scoped, datacenter);
+      blocks.push({
+        type: 'subheading',
+        text: `${t(language, 'report.datacenterLabel')} · ${datacenter}`,
+      });
+      blocks.push({
+        type: 'kpis',
+        items: [
+          kpi(t(language, 'report.metric.clusters'), formatNumber(statsForDatacenter.clusters, language)),
+          kpi(t(language, 'report.metric.hosts'), formatNumber(statsForDatacenter.hosts, language)),
+          kpi(t(language, 'report.metric.vms'), formatNumber(statsForDatacenter.vms, language), `${formatNumber(statsForDatacenter.poweredOn, language)} ${t(language, 'report.metric.poweredOn').toLowerCase()}`),
+          kpi(t(language, 'report.metric.vcpu'), formatNumber(statsForDatacenter.vcpu, language), `${formatNumber(statsForDatacenter.cpuCores, language)} ${t(language, 'report.unit.cores')}`),
+          kpi(t(language, 'report.metric.cpu'), formatPct(statsForDatacenter.cpuUsagePct, language)),
+          kpi(t(language, 'report.metric.memory'), formatPct(statsForDatacenter.memoryUtilizationPct, language), formatMiB(statsForDatacenter.memoryMiB, language)),
+          kpi(t(language, 'report.metric.storage'), formatMiB(statsForDatacenter.storageCapacityMiB, language), `${formatNumber(statsForDatacenter.datastoreCount, language)} ${t(language, 'report.metric.datastores').toLowerCase()}`),
+          kpi(t(language, 'report.metric.free'), formatMiB(statsForDatacenter.storageFreeMiB, language)),
+        ],
+      });
+      const datacenterClusters = scoped.clusters.filter(
+        (cluster) => cluster.datacenter === datacenter,
+      );
+      blocks.push(
+        makeTable(
+          [
+            { key: 'name', label: t(language, 'report.table.cluster') },
+            { key: 'hosts', label: t(language, 'report.table.hosts'), align: 'right' },
+            { key: 'vms', label: t(language, 'report.table.vms'), align: 'right' },
+            { key: 'vcpu', label: t(language, 'report.table.vcpu'), align: 'right' },
+            { key: 'memory', label: t(language, 'report.table.memory'), align: 'right' },
+            { key: 'cpu', label: t(language, 'report.table.cpuPct'), align: 'right' },
+            { key: 'mem', label: t(language, 'report.table.memoryPct'), align: 'right' },
+          ],
+          datacenterClusters.map((cluster) => {
+            const statsForCluster = clusterStats(scoped, cluster.name);
+            return [
+              cluster.name,
+              formatNumber(statsForCluster.hostCount, language),
+              formatNumber(statsForCluster.vmCount, language),
+              formatNumber(statsForCluster.vcpu, language),
+              formatMiB(statsForCluster.memoryMiB, language),
+              formatPct(statsForCluster.cpuUsagePct, language),
+              formatPct(statsForCluster.memoryUtilizationPct, language),
+            ];
+          }),
+          { compact: true, emptyText: t(language, 'report.noData') },
+        ),
+      );
+      const datacenterClustersLower = new Set(
+        datacenterClusters.map((cluster) => cluster.name.toLowerCase()),
+      );
+      const datacenterHosts = scoped.hosts.filter(
+        (host) =>
+          host.datacenter === datacenter ||
+          (host.cluster && datacenterClustersLower.has(host.cluster.toLowerCase())),
+      );
+      blocks.push(
+        makeTable(
+          [
+            { key: 'host', label: t(language, 'report.table.host') },
+            { key: 'cluster', label: t(language, 'report.table.cluster') },
+            { key: 'model', label: t(language, 'report.table.model') },
+            { key: 'esxi', label: t(language, 'report.table.esxi') },
+            { key: 'cores', label: t(language, 'report.table.cpu'), align: 'right' },
+            { key: 'memory', label: t(language, 'report.table.memory'), align: 'right' },
+            { key: 'cpu', label: t(language, 'report.table.cpuPct'), align: 'right' },
+            { key: 'mem', label: t(language, 'report.table.memoryPct'), align: 'right' },
+          ],
+          datacenterHosts.map((host) => {
+            const hostStat = hostStats(scoped, host.name);
+            return [
+              host.name,
+              host.cluster || '—',
+              `${host.vendor} ${host.model}`.trim() || '—',
+              host.esxiVersion || '—',
+              formatNumber(host.cpuCores, language),
+              formatMiB(host.memoryMiB, language),
+              formatPct(hostStat.cpuUsagePct, language),
+              formatPct(hostStat.memoryUsagePct, language),
+            ];
+          }),
+          { compact: true, emptyText: t(language, 'report.noData') },
+        ),
+      );
+      blocks.push(...noteBlocks(note, language));
+      addImages(
+        blocks,
+        screenshotBlock(
+          attachments,
+          (attachment) =>
+            attachment.section === 'datacenters' &&
+            attachment.entityType === 'datacenter' &&
+            attachment.entityId === datacenter,
+          language,
+        ),
+      );
+    });
+    if (includedDatacenters === 0) {
+      blocks.push({ type: 'paragraph', text: t(language, 'report.emptyScope'), muted: true });
+    }
+    blocks.push(...sectionNoteBlock(snapshot.sectionNotes, 'datacenters', language));
+    addImages(
+      blocks,
+      screenshotBlock(
+        attachments,
+        (attachment) => attachment.section === 'datacenters' && !attachment.entityType,
+        language,
+      ),
+    );
+    sections.push(section('datacenters', blocks));
   }
 
   if (settings.sections.clusters) {

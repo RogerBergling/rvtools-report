@@ -144,3 +144,32 @@ test('long scripts render as full-width code blocks in the report', async ({ pag
   await expect(section.locator('.report-code pre').last()).toContainText('Get-VMHostService -VMHost $_');
   await expect(section.locator('.report-code-head').last()).toContainText('PowerShell');
 });
+
+test('datacenter notes and screenshots flow into the datacenter report section', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .getByRole('complementary')
+    .getByRole('button', { name: 'Load synthetic demo' })
+    .click();
+  await page.getByRole('button', { name: 'Infrastructure' }).first().click();
+  const card = page.locator('.entity-card').filter({ hasText: 'PROD' }).first();
+  await card.locator('textarea').nth(0).fill('PROD datacenter customer summary');
+  await card.getByRole('button', { name: 'Add field' }).click();
+  const field = card.locator('.custom-field').last();
+  await field.locator('input').nth(0).fill('Cooling');
+  await field.locator('input').nth(1).fill('Redundant A/B');
+  await card.locator('input[type=file]').setInputFiles('docs/rvtools-report-icon.png');
+  await page.waitForTimeout(900);
+  const thumb = card.locator('.screenshot-thumb').last();
+  await thumb.locator('input').fill('Datacenter rack elevation');
+  await thumb.locator('textarea').fill('Datacenter evidence note');
+  await page.getByRole('button', { name: /Preview & export/ }).first().click();
+  const section = page.locator('.report-section-datacenters');
+  await expect(section).toContainText('Datacenter · PROD');
+  await expect(section).toContainText('PROD datacenter customer summary');
+  await expect(section).toContainText('Cooling');
+  await expect(section).toContainText('Redundant A/B');
+  await expect(section.locator('.report-image-note')).toContainText('Datacenter evidence note');
+  await expect(section).toContainText('PROD-CLUSTER');
+  await expect(section).toContainText('DR-CLUSTER');
+});

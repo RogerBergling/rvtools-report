@@ -210,6 +210,7 @@ export function defaultSnapshot(): WorkspaceSnapshot {
     savedAt: new Date().toISOString(),
     dataset: null,
     settings: defaultSettings(),
+    datacenterNotes: {},
     clusterNotes: {},
     hostNotes: {},
     sectionNotes: {},

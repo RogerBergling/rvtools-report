@@ -21,7 +21,12 @@ function parseEntity(value: string): {
   if (!value) return { entityType: undefined, entityId: undefined };
   const [entityType, ...rest] = value.split('::');
   const entityId = rest.join('::');
-  if (entityType === 'cluster' || entityType === 'host' || entityType === 'veeamJob') {
+  if (
+    entityType === 'datacenter' ||
+    entityType === 'cluster' ||
+    entityType === 'host' ||
+    entityType === 'veeamJob'
+  ) {
     return { entityType, entityId };
   }
   return { entityType: undefined, entityId: undefined };
@@ -43,6 +48,12 @@ export function MediaManager() {
   const screenshots = attachments.filter((attachment) => attachment.kind === 'screenshot');
   const urls = useAttachmentUrls(screenshots.map((attachment) => attachment.id));
   const entityOptions = useMemo(() => {
+    if (section === 'datacenters' && dataset) {
+      return dataset.datacenters.map((datacenter) => ({
+        value: `datacenter::${datacenter}`,
+        label: `${t(language, 'report.datacenterLabel')} · ${datacenter}`,
+      }));
+    }
     if (section === 'clusters' && dataset) {
       return dataset.clusters.map((cluster) => ({
         value: `cluster::${cluster.name}`,
@@ -59,7 +70,7 @@ export function MediaManager() {
       return jobs.map((job) => ({ value: `veeamJob::${job.id}`, label: `Job · ${job.name}` }));
     }
     return [];
-  }, [dataset, jobs, section]);
+  }, [dataset, jobs, language, section]);
 
   async function ingest(files: FileList | File[]) {
     if (!dataset) {
@@ -210,7 +221,12 @@ export function MediaManager() {
         <div className="media-grid">
           {screenshots.map((attachment) => {
             const sectionEntityOptions =
-              attachment.section === 'clusters'
+              attachment.section === 'datacenters'
+                ? dataset?.datacenters.map((datacenter) => ({
+                    value: `datacenter::${datacenter}`,
+                    label: `${t(language, 'report.datacenterLabel')} · ${datacenter}`,
+                  })) ?? []
+                : attachment.section === 'clusters'
                 ? dataset?.clusters.map((cluster) => ({
                     value: `cluster::${cluster.name}`,
                     label: `Cluster · ${cluster.name}`,

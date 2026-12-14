@@ -18,6 +18,7 @@ describe('config archive', () => {
     expect(imported.images.size).toBe(0);
     expect(imported.snapshot.runbooks).toHaveLength(1);
     expect(imported.snapshot.runbooks[0].code).toContain('Get-VMHost');
+    expect(imported.snapshot.datacenterNotes.PROD.summary).toContain('Primary production datacenter');
   });
 
   it('fills defaults for older configs without tags, notes, Veeam targets or custom folders', () => {
@@ -26,6 +27,7 @@ describe('config archive', () => {
     delete veeam.targets;
     delete veeam.customFolders;
     delete legacy.runbooks;
+    delete legacy.datacenterNotes;
     for (const job of veeam.jobs as Array<Record<string, unknown>>) delete job.sourceTags;
     const dataset = legacy.dataset as Record<string, unknown>;
     for (const vm of dataset.vms as Array<Record<string, unknown>>) delete vm.tags;
@@ -33,6 +35,7 @@ describe('config archive', () => {
     expect(validated.snapshot.veeam.targets).toEqual([]);
     expect(validated.snapshot.veeam.customFolders).toEqual([]);
     expect(validated.snapshot.runbooks).toEqual([]);
+    expect(validated.snapshot.datacenterNotes).toEqual({});
     expect(validated.snapshot.veeam.jobs.every((job) => Array.isArray(job.sourceTags))).toBe(true);
     expect(validated.snapshot.dataset?.vms.every((vm) => Array.isArray(vm.tags))).toBe(true);
   });

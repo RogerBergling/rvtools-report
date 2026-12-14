@@ -32,9 +32,9 @@ Synthetic demo environment; no customer data is shown.
   SheetJS is vendored and pinned; the workbook is parsed in the tab with size and row
   limits.
 - **Builds a sectioned customer report.** Cover, document control, executive summary,
-  environment, clusters, hosts, storage, networking, VM inventory, snapshots, VMware
-  Tools, health findings, Veeam, runbooks/scripts, licensing, diagrams and appendix. Every
-  section can be switched off.
+  environment, datacenters, clusters, hosts, storage, networking, VM inventory, snapshots,
+  VMware Tools, health findings, Veeam, runbooks/scripts, licensing, diagrams and appendix.
+  Every section can be switched off.
 - **Lets you choose the data.** Filter by datacenter, cluster, power state, replica or
   template, exclude VM-name patterns, select VM table columns, hide IPs or serial numbers,
   and choose whether host detail pages are written.
@@ -42,8 +42,11 @@ Synthetic demo environment; no customer data is shown.
   license keys and internal import notes. Switching the report language to Swedish also
   translates the shipped default title, subtitle, classification and document-control
   values while preserving any custom customer text.
-- **Adds human context.** Rich notes and custom configuration fields for every cluster
-  and host, plus section-level observations. Notes flow into the matching report section.
+- **Adds human context at every level.** Rich notes, recommendations, custom
+  configuration fields and screenshots for every datacenter, cluster and host, plus
+  section-level observations. The dedicated **Datacenters** report section rolls up
+  clusters, hosts, VMs, vCPU, utilisation and storage capacity per site and embeds the
+  datacenter notes and screenshots. Everything flows into the matching report section.
 - **Runbooks and scripts.** A dedicated **Runbooks** step provides large code editors for
   long PowerShell, Bash, HAProxy, YAML, JSON, INI/CFG or plain-text blocks. Titles,
   descriptions and ordering are editable, blocks can be excluded, and the report renders
@@ -159,7 +162,7 @@ generated reports or config archives.
 2. **Report setup** — cover details, language, sections, scope filters, VM columns,
    narrative, logo, accent colour and diagrams.
 3. **Infrastructure** — add technical notes, configuration details and screenshots to
-   clusters and hosts; add section-level observations.
+   datacenters, clusters and hosts; add section-level observations.
 4. **Runbooks** — paste long commands, scripts and configuration blocks (PowerShell,
    Bash, HAProxy, YAML, JSON, INI/CFG). They render as full-width code in the report.
 5. **Veeam** — document replication and backup copy jobs, their schedules, RPO, retention,

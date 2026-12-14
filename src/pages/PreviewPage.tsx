@@ -34,6 +34,7 @@ function ReadinessRow({
 export function PreviewPage() {
   const dataset = useWorkspace((state) => state.dataset);
   const settings = useWorkspace((state) => state.settings);
+  const datacenterNotes = useWorkspace((state) => state.datacenterNotes);
   const clusterNotes = useWorkspace((state) => state.clusterNotes);
   const hostNotes = useWorkspace((state) => state.hostNotes);
   const sectionNotes = useWorkspace((state) => state.sectionNotes);
@@ -54,6 +55,7 @@ export function PreviewPage() {
       savedAt: lastSavedAt ?? new Date().toISOString(),
       dataset,
       settings,
+      datacenterNotes,
       clusterNotes,
       hostNotes,
       sectionNotes,
@@ -61,7 +63,7 @@ export function PreviewPage() {
       runbooks,
       attachments,
     }),
-    [attachments, clusterNotes, dataset, hostNotes, lastSavedAt, runbooks, sectionNotes, settings, veeam],
+    [attachments, clusterNotes, datacenterNotes, dataset, hostNotes, lastSavedAt, runbooks, sectionNotes, settings, veeam],
   );
 
   const report = useMemo(() => buildReportDocument({ snapshot }), [snapshot]);

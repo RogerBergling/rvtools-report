@@ -523,6 +523,34 @@ export function createDemoWorkspace(): WorkspaceSnapshot {
     savedAt: new Date().toISOString(),
     dataset: demoDataset,
     settings,
+    datacenterNotes: {
+      PROD: {
+        include: true,
+        summary:
+          'Primary production datacenter hosting the production vSphere cluster, business applications and databases.',
+        configuration:
+          'Dual power feeds and redundant network and Fibre Channel fabrics. Production storage is provided from three VMFS datastores.',
+        recommendations:
+          'Review datastore headroom and confirm the documented site contacts and maintenance window annually.',
+        customFields: [
+          { id: 'demo-dc-prod-1', label: 'Site / location', value: 'Production site A' },
+          { id: 'demo-dc-prod-2', label: 'Site contact', value: 'Infrastructure Operations' },
+        ],
+      },
+      DR: {
+        include: true,
+        summary:
+          'Disaster recovery datacenter hosting the DR cluster and Veeam replica targets for selected production workloads.',
+        configuration:
+          'Independent power, network and storage infrastructure. Replica VMs are kept powered off outside test or failover exercises.',
+        recommendations:
+          'Validate failover runbooks and restore verification at least annually and keep replica job membership current.',
+        customFields: [
+          { id: 'demo-dc-dr-1', label: 'Site / location', value: 'Disaster recovery site B' },
+          { id: 'demo-dc-dr-2', label: 'Failover runbook', value: 'DR-RB-001' },
+        ],
+      },
+    },
     clusterNotes: {
       'PROD-CLUSTER': {
         include: true,

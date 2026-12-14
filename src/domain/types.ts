@@ -9,6 +9,7 @@ export type ReportSectionId =
   | 'documentControl'
   | 'executiveSummary'
   | 'environment'
+  | 'datacenters'
   | 'clusters'
   | 'hosts'
   | 'storage'
@@ -28,6 +29,7 @@ export const REPORT_SECTION_ORDER: ReportSectionId[] = [
   'documentControl',
   'executiveSummary',
   'environment',
+  'datacenters',
   'clusters',
   'hosts',
   'storage',
@@ -470,7 +472,7 @@ export interface AttachmentMeta {
   id: string;
   kind: 'screenshot' | 'logo';
   section: ReportSectionId | 'branding';
-  entityType?: 'cluster' | 'host' | 'veeamJob';
+  entityType?: 'datacenter' | 'cluster' | 'host' | 'veeamJob';
   entityId?: string;
   caption: string;
   alt: string;
@@ -488,6 +490,7 @@ export interface WorkspaceSnapshot {
   savedAt: string;
   dataset: Dataset | null;
   settings: ReportSettings;
+  datacenterNotes: Record<string, EntityNote>;
   clusterNotes: Record<string, EntityNote>;
   hostNotes: Record<string, EntityNote>;
   sectionNotes: Partial<Record<ReportSectionId, string>>;
@@ -529,6 +532,26 @@ export interface EnvironmentStats {
   toolsOk: number;
   toolsOutdated: number;
   toolsMissing: number;
+}
+
+export interface DatacenterStats {
+  clusters: number;
+  hosts: number;
+  vms: number;
+  poweredOn: number;
+  poweredOff: number;
+  cpuCores: number;
+  memoryMiB: number;
+  cpuUsagePct: number;
+  memoryUtilizationPct: number;
+  vcpu: number;
+  vramMiB: number;
+  provisionedMiB: number;
+  inUseMiB: number;
+  storageCapacityMiB: number;
+  storageFreeMiB: number;
+  datastoreCount: number;
+  snapshotCount: number;
 }
 
 export interface ClusterStats {

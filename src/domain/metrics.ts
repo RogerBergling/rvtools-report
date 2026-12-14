@@ -1,5 +1,6 @@
 import type {
   ClusterStats,
+  DatacenterStats,
   Dataset,
   EnvironmentStats,
   HostStats,
@@ -208,6 +209,51 @@ export function clusterStats(dataset: Dataset, clusterName: string): ClusterStat
     snapshotCount: sum(vms.map((vm) => vm.snapshotCount)),
     healthCritical: relevantHealth.filter((finding) => finding.severity === 'critical').length,
     healthWarning: relevantHealth.filter((finding) => finding.severity === 'warning').length,
+  };
+}
+
+export function datacenterStats(dataset: Dataset, datacenter: string): DatacenterStats {
+  const clusters = dataset.clusters.filter((cluster) => cluster.datacenter === datacenter);
+  const clusterNames = new Set(clusters.map((cluster) => cluster.name.toLowerCase()));
+  const hosts = dataset.hosts.filter(
+    (host) =>
+      host.datacenter === datacenter ||
+      (host.cluster && clusterNames.has(host.cluster.toLowerCase())),
+  );
+  const hostNames = new Set(hosts.map((host) => host.name.toLowerCase()));
+  const vms = dataset.vms.filter(
+    (vm) =>
+      vm.datacenter === datacenter ||
+      (vm.cluster && clusterNames.has(vm.cluster.toLowerCase())),
+  );
+  const datastores = dataset.datastores.filter(
+    (datastore) =>
+      datastore.hosts.some((host) => hostNames.has(host.toLowerCase())) ||
+      datastore.clusterNames.some((cluster) => clusterNames.has(cluster.toLowerCase())),
+  );
+  const cpuCores = sum(hosts.map((host) => host.cpuCores));
+  return {
+    clusters: clusters.length,
+    hosts: hosts.length,
+    vms: vms.length,
+    poweredOn: vms.filter((vm) => vm.powerState === 'poweredOn').length,
+    poweredOff: vms.filter((vm) => vm.powerState === 'poweredOff').length,
+    cpuCores,
+    memoryMiB: sum(hosts.map((host) => host.memoryMiB)),
+    cpuUsagePct: weightedAverage(
+      hosts.map((host) => ({ value: host.cpuUsagePct, weight: host.cpuCores })),
+    ),
+    memoryUtilizationPct: weightedAverage(
+      hosts.map((host) => ({ value: host.memoryUsagePct, weight: host.memoryMiB })),
+    ),
+    vcpu: sum(vms.map((vm) => vm.cpus)),
+    vramMiB: sum(vms.map((vm) => vm.memoryMiB)),
+    provisionedMiB: sum(vms.map((vm) => vm.provisionedMiB)),
+    inUseMiB: sum(vms.map((vm) => vm.inUseMiB)),
+    storageCapacityMiB: sum(datastores.map((datastore) => datastore.capacityMiB)),
+    storageFreeMiB: sum(datastores.map((datastore) => datastore.freeMiB)),
+    datastoreCount: datastores.length,
+    snapshotCount: sum(vms.map((vm) => vm.snapshotCount)),
   };
 }
 

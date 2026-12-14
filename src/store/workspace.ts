@@ -24,6 +24,7 @@ import { uniqueStrings } from '../lib/format';
 export interface WorkspaceStore {
   dataset: Dataset | null;
   settings: ReportSettings;
+  datacenterNotes: Record<string, EntityNote>;
   clusterNotes: Record<string, EntityNote>;
   hostNotes: Record<string, EntityNote>;
   sectionNotes: Partial<Record<ReportSectionId, string>>;
@@ -42,6 +43,7 @@ export interface WorkspaceStore {
     value: string,
   ) => void;
   toggleSection: (section: ReportSectionId, enabled: boolean) => void;
+  updateDatacenterNote: (name: string, patch: Partial<EntityNote>) => void;
   updateClusterNote: (name: string, patch: Partial<EntityNote>) => void;
   updateHostNote: (name: string, patch: Partial<EntityNote>) => void;
   setSectionNote: (section: ReportSectionId, value: string) => void;
@@ -85,6 +87,7 @@ function mergeEntityNote(existing: EntityNote | undefined, patch: Partial<Entity
 export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
   dataset: null,
   settings: defaultSettings(),
+  datacenterNotes: {},
   clusterNotes: {},
   hostNotes: {},
   sectionNotes: {},
@@ -98,6 +101,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
     set({
       dataset: snapshot.dataset,
       settings: localizeReportDefaults(snapshot.settings),
+      datacenterNotes: snapshot.datacenterNotes ?? {},
       clusterNotes: snapshot.clusterNotes,
       hostNotes: snapshot.hostNotes,
       sectionNotes: snapshot.sectionNotes,
@@ -159,6 +163,13 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
       settings: {
         ...state.settings,
         sections: { ...state.settings.sections, [section]: enabled },
+      },
+    })),
+  updateDatacenterNote: (name, patch) =>
+    set((state) => ({
+      datacenterNotes: {
+        ...state.datacenterNotes,
+        [name]: mergeEntityNote(state.datacenterNotes[name], patch),
       },
     })),
   updateClusterNote: (name, patch) =>
@@ -294,6 +305,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
     set({
       dataset: snapshot.dataset,
       settings: localizeReportDefaults(snapshot.settings),
+      datacenterNotes: snapshot.datacenterNotes ?? {},
       clusterNotes: snapshot.clusterNotes,
       hostNotes: snapshot.hostNotes,
       sectionNotes: snapshot.sectionNotes,
@@ -305,6 +317,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
     set({
       dataset: null,
       settings: defaultSettings(),
+      datacenterNotes: {},
       clusterNotes: {},
       hostNotes: {},
       sectionNotes: {},
@@ -323,6 +336,7 @@ export function selectSnapshot(state: WorkspaceStore): WorkspaceSnapshot {
     savedAt: new Date().toISOString(),
     dataset: state.dataset,
     settings: state.settings,
+    datacenterNotes: state.datacenterNotes,
     clusterNotes: state.clusterNotes,
     hostNotes: state.hostNotes,
     sectionNotes: state.sectionNotes,

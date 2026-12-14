@@ -4,7 +4,7 @@ import { newId } from '../lib/ids';
 
 export type AppPage = 'import' | 'setup' | 'infrastructure' | 'runbooks' | 'veeam' | 'preview';
 export type SetupTab = 'basics' | 'sections' | 'narrative' | 'branding' | 'media';
-export type InfraTab = 'clusters' | 'hosts' | 'sections' | 'data';
+export type InfraTab = 'datacenters' | 'clusters' | 'hosts' | 'sections' | 'data';
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 export type ToastTone = 'info' | 'success' | 'warning' | 'danger';
 
@@ -57,7 +57,7 @@ export const useUi = create<UiStore>()((set, get) => ({
   page: pageFromHash(),
   theme: initialTheme(),
   setupTab: 'basics',
-  infraTab: 'clusters',
+  infraTab: 'datacenters',
   saveState: 'idle',
   toast: null,
   activeExport: null,
