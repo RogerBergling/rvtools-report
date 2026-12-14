@@ -158,7 +158,7 @@ export function VeeamMappingBoard() {
     () => (dataset ? scopeDataset(dataset, settings.filters) : null),
     [dataset, settings.filters],
   );
-  const vmsInScope = scoped?.vms ?? [];
+  const vmsInScope = useMemo(() => scoped?.vms ?? [], [scoped]);
   const { folders, unassigned } = useMemo(
     () => collectFolders(vmsInScope, veeam.customFolders ?? []),
     [veeam.customFolders, vmsInScope],
