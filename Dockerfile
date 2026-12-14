@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24.24.0-alpine3.24 AS build
+FROM node:26.15.0-alpine3.24 AS build
 WORKDIR /app
 ENV CI=true
 
