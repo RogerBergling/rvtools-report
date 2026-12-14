@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { ThemeMode } from '../domain/types';
+import { newId } from '../lib/ids';
 
 export type AppPage = 'import' | 'setup' | 'infrastructure' | 'veeam' | 'preview';
 export type SetupTab = 'basics' | 'sections' | 'narrative' | 'branding' | 'media';
@@ -81,7 +82,7 @@ export const useUi = create<UiStore>()((set, get) => ({
   setInfraTab: (tab) => set({ infraTab: tab }),
   setSaveState: (saveState) => set({ saveState }),
   showToast: (message, tone = 'info') => {
-    set({ toast: { id: crypto.randomUUID(), message, tone } });
+    set({ toast: { id: newId(), message, tone } });
   },
   dismissToast: () => set({ toast: null }),
   setActiveExport: (activeExport) => set({ activeExport }),

@@ -1,5 +1,6 @@
 import {
   type EntityNote,
+  type Language,
   type ReportSectionId,
   type ReportSettings,
   REPORT_SECTION_ORDER,
@@ -7,10 +8,73 @@ import {
   type VeeamJob,
   type WorkspaceSnapshot,
 } from './types';
+import { newId } from '../lib/ids';
 
 export const APP_VERSION = '0.1.0';
 
 export const DEFAULT_ACCENT = '#0f766e';
+
+const DEFAULT_REPORT_COPY: Record<
+  Language,
+  {
+    title: string;
+    subtitle: string;
+    classification: string;
+    documentControl: Record<string, { label: string; value: string }>;
+  }
+> = {
+  en: {
+    title: 'vSphere Environment Report',
+    subtitle: 'Infrastructure assessment and operational review',
+    classification: 'Confidential — Customer',
+    documentControl: {
+      status: { label: 'Status', value: 'Draft' },
+      distribution: { label: 'Distribution', value: 'Customer' },
+      reviewed: { label: 'Reviewed by', value: '' },
+    },
+  },
+  sv: {
+    title: 'vSphere-miljörapport',
+    subtitle: 'Infrastrukturutvärdering och driftöversikt',
+    classification: 'Konfidentiellt — Kund',
+    documentControl: {
+      status: { label: 'Status', value: 'Utkast' },
+      distribution: { label: 'Distribution', value: 'Kund' },
+      reviewed: { label: 'Granskad av', value: '' },
+    },
+  },
+};
+
+/**
+ * When the report language changes, translate the shipped default title,
+ * subtitle, classification and document-control rows. Custom customer text is
+ * never overwritten.
+ */
+export function localizeReportDefaults(settings: ReportSettings): ReportSettings {
+  const target = DEFAULT_REPORT_COPY[settings.language];
+  const other = DEFAULT_REPORT_COPY[settings.language === 'sv' ? 'en' : 'sv'];
+  const useTitle = !settings.title || [other.title, target.title].includes(settings.title);
+  const useSubtitle =
+    !settings.subtitle || [other.subtitle, target.subtitle].includes(settings.subtitle);
+  const useClassification =
+    !settings.classification ||
+    [other.classification, target.classification].includes(settings.classification);
+  return {
+    ...settings,
+    title: useTitle ? target.title : settings.title,
+    subtitle: useSubtitle ? target.subtitle : settings.subtitle,
+    classification: useClassification ? target.classification : settings.classification,
+    documentControl: settings.documentControl.map((row) => {
+      const en = DEFAULT_REPORT_COPY.en.documentControl[row.id];
+      const sv = DEFAULT_REPORT_COPY.sv.documentControl[row.id];
+      if (!en || !sv) return row;
+      const label = [en.label, sv.label].includes(row.label) ? target.documentControl[row.id].label : row.label;
+      const value =
+        [en.value, sv.value].includes(row.value) ? target.documentControl[row.id].value : row.value;
+      return { ...row, label, value };
+    }),
+  };
+}
 
 export function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -103,12 +167,13 @@ export function defaultVeeam(): VeeamConfig {
     intro: '',
     notes: '',
     jobs: [],
+    targets: [],
   };
 }
 
 export function newVeeamJob(partial: Partial<VeeamJob> = {}): VeeamJob {
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     include: true,
     name: 'New replication job',
     type: 'replication',
@@ -131,6 +196,7 @@ export function newVeeamJob(partial: Partial<VeeamJob> = {}): VeeamJob {
     restoreVerified: 'unknown',
     vmNames: [],
     vmPatterns: '',
+    sourceTags: [],
     notes: '',
     ...partial,
   };

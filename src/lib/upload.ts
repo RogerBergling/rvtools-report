@@ -1,6 +1,7 @@
 import type { AttachmentMeta, ReportSectionId } from '../domain/types';
 import { processUploadedImage } from './images';
 import { saveImageBlob } from './db';
+import { newId } from './ids';
 
 export interface UploadContext {
   section: ReportSectionId | 'branding';
@@ -8,6 +9,7 @@ export interface UploadContext {
   entityId?: string;
   caption?: string;
   alt?: string;
+  notes?: string;
   kind?: AttachmentMeta['kind'];
 }
 
@@ -26,7 +28,7 @@ export async function uploadImageAttachment(
 ): Promise<AttachmentMeta> {
   const kind = context.kind ?? 'screenshot';
   const processed = await processUploadedImage(file, kind);
-  const id = crypto.randomUUID();
+  const id = newId();
   await saveImageBlob(id, processed.blob);
   return {
     id,
@@ -36,6 +38,7 @@ export async function uploadImageAttachment(
     entityId: context.entityId,
     caption: context.caption || defaultCaption(file.name) || 'Screenshot',
     alt: context.alt || context.caption || defaultCaption(file.name) || 'Screenshot',
+    notes: context.notes ?? '',
     mime: processed.mime,
     width: processed.width,
     height: processed.height,

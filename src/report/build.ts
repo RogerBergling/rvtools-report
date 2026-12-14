@@ -7,7 +7,7 @@ import type {
   ReportSettings,
   WorkspaceSnapshot,
 } from '../domain/types';
-import { defaultSettings } from '../domain/defaults';
+import { defaultSettings, localizeReportDefaults } from '../domain/defaults';
 import {
   buildObservations,
   clusterStats,
@@ -143,6 +143,7 @@ function screenshotBlock(
       attachmentId: attachment.id,
       caption: attachment.caption || t(language, 'report.screenshotCaption'),
       alt: attachment.alt || attachment.caption || t(language, 'report.screenshotCaption'),
+      notes: attachment.notes ?? '',
     }));
   return items.length > 0 ? { type: 'images', items } : null;
 }
@@ -172,7 +173,6 @@ function makeTable(
 
 function buildDocumentControl(
   settings: ReportSettings,
-  source: Dataset['source'],
   language: Language,
 ): ReportSection {
   const blocks: ReportBlock[] = [];
@@ -182,9 +182,6 @@ function buildDocumentControl(
     [t(language, 'report.reportDate'), formatDate(settings.reportDate, language)],
     [t(language, 'report.version'), settings.version || '—'],
     [t(language, 'report.classification'), settings.classification || '—'],
-    [t(language, 'report.dataSource'), `RVTools ${source.rvtoolsVersion}`],
-    [t(language, 'import.summary.vcenter'), source.vCenterName || '—'],
-    [t(language, 'import.summary.exported'), formatDateTime(source.exportDate, language)],
     ...settings.documentControl
       .filter((row) => safeText(row.label))
       .map((row) => [row.label, row.value || '—']),
@@ -216,7 +213,7 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
   const { snapshot } = params;
   if (!snapshot.dataset) return null;
   const dataset = snapshot.dataset;
-  const settings = { ...defaultSettings(), ...snapshot.settings };
+  const settings = localizeReportDefaults({ ...defaultSettings(), ...snapshot.settings });
   const language = settings.language;
   const scoped = scopeDataset(dataset, settings.filters);
   const stats = environmentStats(scoped);
@@ -256,7 +253,7 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
   }
 
   if (settings.sections.documentControl) {
-    sections.push(buildDocumentControl(settings, dataset.source, language));
+    sections.push(buildDocumentControl(settings, language));
   }
 
   if (settings.sections.executiveSummary) {
@@ -358,8 +355,6 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
       { type: 'paragraph', text: t(language, 'report.scopeLine', {
         datacenters: settings.filters.datacenters.length > 0 ? settings.filters.datacenters.join(', ') : t(language, 'report.scopeAll'),
         filters: filterSummary(settings.filters, language).join(', ') || t(language, 'report.filter.none'),
-        version: dataset.source.rvtoolsVersion,
-        date: formatDate(dataset.source.exportDate, language),
       }) },
       {
         type: 'kpis',
@@ -405,8 +400,6 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
     const sourceRows: string[][] = [
       [t(language, 'import.summary.vcenter'), dataset.source.vCenterName || '—'],
       [t(language, 'report.metric.vcenterVersion'), dataset.source.vCenterVersion || '—'],
-      [t(language, 'import.summary.rvtools'), dataset.source.rvtoolsVersion || '—'],
-      [t(language, 'import.summary.exported'), formatDateTime(dataset.source.exportDate, language)],
       [t(language, 'report.metric.vms'), formatNumber(stats.vms, language)],
       [t(language, 'report.metric.datastores'), formatNumber(scoped.datastores.length, language)],
       [t(language, 'report.metric.networks'), formatNumber(scoped.portGroups.length, language)],
@@ -801,11 +794,6 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
       .filter((vm) => vm.snapshotCount > 0)
       .sort((a, b) => b.snapshotSizeMiB - a.snapshotSizeMiB);
     blocks.push({
-      type: 'paragraph',
-      text: t(language, 'report.snapshotPageIntro'),
-      muted: true,
-    });
-    blocks.push({
       type: 'kpis',
       items: [
         kpi(t(language, 'report.metric.snapshots'), formatNumber(stats.snapshotCount, language)),
@@ -958,6 +946,9 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
         const rows: string[][] = [
           [t(language, 'report.metric.jobType'), labelJobType(language, job.type)],
           [t(language, 'report.metric.source'), `${job.sourceSite || '—'} · ${sourceLocation || '—'}`],
+          ...(job.sourceTags && job.sourceTags.length > 0
+            ? [[t(language, 'report.metric.vmTags'), job.sourceTags.join(', ')]]
+            : []),
           [t(language, 'report.metric.destination'), `${job.destinationSite || '—'} · ${destinationLocation || '—'}`],
           [t(language, 'report.metric.schedule'), job.schedule || '—'],
           [t(language, 'report.metric.retention'), job.retention || '—'],
@@ -1029,11 +1020,6 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
 
   if (settings.sections.licensing) {
     const blocks: ReportBlock[] = [];
-    blocks.push({
-      type: 'paragraph',
-      text: t(language, 'report.licenseNote'),
-      muted: true,
-    });
     blocks.push(
       makeTable(
         [
@@ -1082,54 +1068,18 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
         type: 'diagram',
         diagram,
         title: diagram.title,
-        caption: `${t(language, 'report.diagram.caption')} ${t(language, 'report.seeDrawio', {
-          name: diagramFilename(diagram),
-        })}`,
+        caption: '',
         drawioName: `${diagramFilename(diagram)}.drawio`,
       });
       blocks.push({ type: 'pageBreak' });
     });
     if (diagramsToInclude.length > 0) blocks.pop();
-    blocks.push({
-      type: 'paragraph',
-      text: t(language, 'drawio.hint'),
-      muted: true,
-    });
     addImages(blocks, screenshotBlock(attachments, (attachment) => attachment.section === 'diagrams', language));
     sections.push(section('diagrams', blocks));
   }
 
   if (settings.sections.appendix) {
     const blocks: ReportBlock[] = [];
-    blocks.push({ type: 'subheading', text: t(language, 'report.appendix.dataSources') });
-    const sectionUsed = (id: ReportSectionId): string =>
-      settings.sections[id] ? t(language, 'report.appendix.yes') : t(language, 'report.appendix.no');
-    blocks.push(
-      makeTable(
-        [
-          { key: 'sheet', label: t(language, 'report.table.source') },
-          { key: 'rows', label: t(language, 'report.appendix.rowsUsed'), align: 'right' },
-          { key: 'used', label: t(language, 'report.appendix.usedIn') },
-        ],
-        [
-          ['vInfo', formatNumber(scoped.vms.length, language), sectionUsed('vmInventory')],
-          ['vHost', formatNumber(scoped.hosts.length, language), sectionUsed('hosts')],
-          ['vCluster', formatNumber(scoped.clusters.length, language), sectionUsed('clusters')],
-          ['vDatastore', formatNumber(scoped.datastores.length, language), sectionUsed('storage')],
-          ['vNetwork', formatNumber(scoped.vms.reduce((total, vm) => total + vm.nicCount, 0), language), sectionUsed('network')],
-          ['vSnapshot', formatNumber(scoped.snapshots.length, language), sectionUsed('snapshots')],
-          ['vTools', formatNumber(scoped.vms.length, language), sectionUsed('tools')],
-          ['vHealth', formatNumber(scoped.health.length, language), sectionUsed('health')],
-          ['vLicense', formatNumber(scoped.licenses.length, language), sectionUsed('licensing')],
-          ['vHBA', formatNumber(scoped.hbas.length, language), sectionUsed('appendix')],
-          ['vNIC', formatNumber(scoped.hostNics.length, language), sectionUsed('appendix')],
-          ['vSwitch', formatNumber(scoped.hostSwitches.length, language), sectionUsed('network')],
-          ['vPort', formatNumber(scoped.portGroups.length, language), sectionUsed('network')],
-          ['vRP', formatNumber(scoped.resourcePools.length, language), sectionUsed('appendix')],
-        ],
-        { compact: true },
-      ),
-    );
     if (scoped.resourcePools.length > 0) {
       blocks.push({ type: 'subheading', text: t(language, 'report.appendix.resourcePools') });
       blocks.push(
@@ -1175,16 +1125,8 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
         ),
       );
     }
-    blocks.push({ type: 'subheading', text: t(language, 'report.appendix.methodology') });
-    blocks.push({ type: 'paragraph', text: settings.narrative.methodology || t(language, 'report.appendix.method') });
     blocks.push({ type: 'subheading', text: t(language, 'report.appendix.glossary') });
     blocks.push({ type: 'paragraph', text: t(language, 'report.appendix.glossaryBody') });
-    blocks.push({ type: 'subheading', text: t(language, 'report.appendix.about') });
-    blocks.push({ type: 'paragraph', text: t(language, 'report.appendix.aboutBody') });
-    if (scoped.warnings.length > 0) {
-      blocks.push({ type: 'subheading', text: t(language, 'import.warnings') });
-      blocks.push({ type: 'bullets', items: scoped.warnings });
-    }
     blocks.push(...sectionNoteBlock(snapshot.sectionNotes, 'appendix', language));
     addImages(blocks, screenshotBlock(attachments, (attachment) => attachment.section === 'appendix', language));
     sections.push(section('appendix', blocks));

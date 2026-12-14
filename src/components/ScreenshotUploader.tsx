@@ -21,6 +21,7 @@ export function ScreenshotUploader({
 }) {
   const attachments = useWorkspace((state) => state.attachments);
   const addAttachment = useWorkspace((state) => state.addAttachment);
+  const updateAttachment = useWorkspace((state) => state.updateAttachment);
   const removeAttachment = useWorkspace((state) => state.removeAttachment);
   const language = useWorkspace((state) => state.settings.language);
   const showToast = useUi((state) => state.showToast);
@@ -39,6 +40,7 @@ export function ScreenshotUploader({
   async function ingest(files: FileList | File[]) {
     if (busy) return;
     setBusy(true);
+    let added = 0;
     try {
       for (const file of Array.from(files)) {
         try {
@@ -48,6 +50,7 @@ export function ScreenshotUploader({
             entityId,
           });
           addAttachment(attachment);
+          added += 1;
         } catch (error) {
           const message = error instanceof Error ? error.message : 'unknown';
           showToast(
@@ -60,7 +63,7 @@ export function ScreenshotUploader({
           );
         }
       }
-      showToast(t(language, 'media.added', { count: 1 }), 'success');
+      if (added > 0) showToast(t(language, 'media.added', { count: added }), 'success');
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -123,8 +126,26 @@ export function ScreenshotUploader({
                 ) : (
                   <div className="report-image-missing">Loading…</div>
                 )}
+                <input
+                  className="input"
+                  value={attachment.caption}
+                  aria-label={t(language, 'media.captionPlaceholder')}
+                  placeholder={t(language, 'media.captionPlaceholder')}
+                  onChange={(event) =>
+                    updateAttachment(attachment.id, { caption: event.target.value })
+                  }
+                />
+                <textarea
+                  className="textarea"
+                  value={attachment.notes ?? ''}
+                  aria-label={t(language, 'media.notesLabel')}
+                  placeholder={t(language, 'media.notesPlaceholder')}
+                  onChange={(event) =>
+                    updateAttachment(attachment.id, { notes: event.target.value })
+                  }
+                />
                 <div className="row between">
-                  <span title={attachment.caption}>{attachment.caption}</span>
+                  <span className="attachment-meta">{attachment.width}×{attachment.height}</span>
                   <button
                     type="button"
                     className="btn small ghost"

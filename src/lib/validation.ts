@@ -63,6 +63,7 @@ const vmSchema = z.object({
   smbiosUuid: z.string().max(200),
   vmId: z.string().max(200),
   annotation: str,
+  tags: z.array(z.string().max(500)).max(1_000).default([]),
   networks: z.array(z.string().max(1_000)).max(1_000),
   ips: z.array(z.string().max(500)).max(1_000),
   macs: z.array(z.string().max(100)).max(1_000),
@@ -400,6 +401,7 @@ const veeamJobSchema = z.object({
   restoreVerified: z.enum(['yes', 'no', 'unknown']),
   vmNames: z.array(z.string().max(1_000)).max(50_000),
   vmPatterns: z.string().max(20_000),
+  sourceTags: z.array(z.string().max(500)).max(1_000).default([]),
   notes: str,
 });
 
@@ -411,6 +413,7 @@ const attachmentSchema = z.object({
   entityId: z.string().max(500).optional(),
   caption: z.string().max(1_000),
   alt: z.string().max(2_000),
+  notes: z.string().max(20_000).default(''),
   mime: z.string().max(100),
   width: num,
   height: num,
@@ -431,6 +434,18 @@ export const workspaceSchema: z.ZodType<WorkspaceSnapshot> = z.object({
     intro: str,
     notes: str,
     jobs: z.array(veeamJobSchema).max(10_000),
+    targets: z
+      .array(
+        z.object({
+          id: z.string().max(120),
+          site: z.string().max(500),
+          folder: z.string().max(2_000),
+          cluster: z.string().max(500),
+          datastore: z.string().max(1_000),
+        }),
+      )
+      .max(1_000)
+      .default([]),
   }),
   attachments: z.array(attachmentSchema).max(5_000),
 }) as z.ZodType<WorkspaceSnapshot>;

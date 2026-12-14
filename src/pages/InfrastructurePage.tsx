@@ -6,6 +6,7 @@ import { formatMiB, formatPct } from '../lib/format';
 import { reportSectionTitle, t } from '../lib/i18n';
 import { useWorkspace } from '../store/workspace';
 import { useUi } from '../store/ui';
+import { newId } from '../lib/ids';
 import { Icon } from '../components/Icon';
 import { ScreenshotUploader } from '../components/ScreenshotUploader';
 import { PageHeader, EmptyState, Toggle } from '../components/ui';
@@ -139,7 +140,7 @@ function EntitySections({
     onChange({
       customFields: [
         ...note.customFields,
-        { id: crypto.randomUUID(), label: '', value: '' },
+        { id: newId(), label: '', value: '' },
       ],
     });
   const updateField = (id: string, field: 'label' | 'value', value: string) =>

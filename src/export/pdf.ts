@@ -205,6 +205,9 @@ function blocksToPdf(blocks: ReportBlock[], assets: ReportAssets): PdfNode[] {
                 stack: [
                   imageNode(asset, key, 245, 260),
                   { text: item.caption, fontSize: 6.8, color: '#64748b', margin: [0, 3, 0, 0] },
+                  ...(item.notes
+                    ? [{ text: item.notes, fontSize: 7, color: '#334155', margin: [0, 2, 0, 0] }]
+                    : []),
                 ],
                 margin: [0, 0, 7, 8],
               };
@@ -220,7 +223,9 @@ function blocksToPdf(blocks: ReportBlock[], assets: ReportAssets): PdfNode[] {
         nodes.push({
           stack: [
             imageNode(asset, `diagram-${block.diagram.id}`, CONTENT_WIDTH, 590),
-            { text: block.caption, fontSize: 6.8, color: '#64748b', margin: [0, 4, 0, 0] },
+            ...(block.caption
+              ? [{ text: block.caption, fontSize: 6.8, color: '#64748b', margin: [0, 4, 0, 0] }]
+              : []),
           ],
           margin: [0, 4, 0, 10],
         });
@@ -275,33 +280,7 @@ export async function buildPdfBlob(
     const logo = report.meta.logoAttachmentId ? assets.images.get(report.meta.logoAttachmentId) : null;
     content.push({
       columns: [
-        logo
-          ? imageNode(logo, 'report-logo', 180, 62)
-          : {
-              table: {
-                widths: [28, 'auto'],
-                body: [
-                  [
-                    {
-                      text: 'R',
-                      alignment: 'center',
-                      color: '#ffffff',
-                      fillColor: accent,
-                      bold: true,
-                      fontSize: 15,
-                      margin: [0, 5, 0, 5],
-                    },
-                    {
-                      text: t(language, 'app.name'),
-                      bold: true,
-                      fontSize: 12,
-                      margin: [8, 5, 0, 0],
-                    },
-                  ],
-                ],
-              },
-              layout: 'noBorders',
-            },
+        logo ? imageNode(logo, 'report-logo', 180, 62) : { text: '' },
         {
           text: report.meta.classification,
           alignment: 'right',
@@ -375,12 +354,6 @@ export async function buildPdfBlob(
     if (coverKpis && coverKpis.type === 'kpis') {
       content.push(kpiNode(coverKpis.items));
     }
-    content.push({
-      text: `${t(language, 'report.cover.generated')} · ${report.meta.source.vCenterName}`,
-      fontSize: 6.5,
-      color: '#94a3b8',
-      margin: [0, 32, 0, 0],
-    });
     content.push({ text: '', pageBreak: 'after' });
   }
 
@@ -427,8 +400,8 @@ export async function buildPdfBlob(
       title: report.meta.title,
       author: report.meta.preparedBy,
       subject: report.meta.subtitle,
-      keywords: `RVTools, vSphere, ${report.meta.customer}`,
-      creator: 'RVTools Report',
+      keywords: `vSphere, ${report.meta.customer}`,
+      creator: report.meta.preparedBy,
     },
     defaultStyle: {
       font: 'Roboto',
@@ -475,10 +448,7 @@ export async function buildPdfBlob(
         : {
             columns: [
               {
-                text: `${t(language, 'report.footer.generated', {
-                  date: formatDate(report.meta.reportDate, language),
-                  version: report.meta.source.rvtoolsVersion,
-                })}`,
+                text: report.meta.title,
                 fontSize: 6.2,
                 color: '#94a3b8',
               },

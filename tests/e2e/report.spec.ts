@@ -36,3 +36,66 @@ test('demo environment becomes a customer-ready report', async ({ page }) => {
   await page.getByRole('button', { name: 'SV' }).click();
   await expect(page.getByRole('heading', { name: 'Granska och exportera' })).toBeVisible();
 });
+
+test('works on insecure origins without crypto.randomUUID', async ({ page }) => {
+  await page.addInitScript(() => {
+    try {
+      Object.defineProperty(Crypto.prototype, 'randomUUID', {
+        value: undefined,
+        configurable: true,
+      });
+    } catch {
+      // The property is already unavailable.
+    }
+  });
+  await page.goto('/');
+  await page
+    .getByRole('complementary')
+    .getByRole('button', { name: 'Load synthetic demo' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Shape the customer report' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Veeam' }).first().click();
+  const jobs = page.locator('.job-card');
+  const before = await jobs.count();
+  await page.getByRole('button', { name: 'Add replication job' }).click();
+  await expect(jobs).toHaveCount(before + 1);
+
+  await page.getByRole('button', { name: /Report setup/ }).first().click();
+  await page.getByRole('tab', { name: 'Screenshots' }).click();
+  await page
+    .locator('input[type=file][accept*="image/png"]')
+    .first()
+    .setInputFiles('docs/rvtools-report-icon.png');
+  await expect(page.locator('.attachment-card')).toHaveCount(1);
+  await page.locator('.attachment-card textarea').fill('Customer evidence note');
+  await page.getByRole('button', { name: /Preview & export/ }).first().click();
+  await expect(
+    page.locator('.report-section-executiveSummary .report-image-note'),
+  ).toContainText('Customer evidence note');
+});
+
+test('translates the shipped report title and subtitle when Swedish is selected', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('complementary')
+    .getByRole('button', { name: 'Load synthetic demo' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Shape the customer report' })).toBeVisible();
+  await page.locator('#report-title').fill('vSphere Environment Report');
+  await page
+    .locator('#report-subtitle')
+    .fill('Infrastructure assessment and operational review');
+  await page.getByRole('button', { name: 'SV' }).click();
+  await expect(page.locator('#report-title')).toHaveValue('vSphere-miljörapport');
+  await expect(page.locator('#report-subtitle')).toHaveValue(
+    'Infrastrukturutvärdering och driftöversikt',
+  );
+  await page.getByRole('button', { name: /Förhandsgranska & exportera/ }).first().click();
+  await expect(page.locator('.report-cover h1')).toHaveText('vSphere-miljörapport');
+  await expect(page.locator('.report-cover-subtitle')).toHaveText(
+    'Infrastrukturutvärdering och driftöversikt',
+  );
+});

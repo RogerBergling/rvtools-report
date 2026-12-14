@@ -16,6 +16,7 @@ import {
   defaultSettings,
   defaultVeeam,
   emptyEntityNote,
+  localizeReportDefaults,
 } from '../domain/defaults';
 import { uniqueStrings } from '../lib/format';
 
@@ -45,6 +46,7 @@ export interface WorkspaceStore {
   updateVeeam: (patch: Partial<VeeamConfig>) => void;
   addVeeamJob: (job: VeeamJob) => void;
   updateVeeamJob: (id: string, patch: Partial<VeeamJob>) => void;
+  setVmTags: (vmName: string, tags: string[]) => void;
   removeVeeamJob: (id: string) => void;
   moveVeeamJob: (id: string, direction: -1 | 1) => void;
   addAttachment: (attachment: AttachmentMeta) => void;
@@ -88,7 +90,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
   hydrate: (snapshot) =>
     set({
       dataset: snapshot.dataset,
-      settings: snapshot.settings,
+      settings: localizeReportDefaults(snapshot.settings),
       clusterNotes: snapshot.clusterNotes,
       hostNotes: snapshot.hostNotes,
       sectionNotes: snapshot.sectionNotes,
@@ -102,17 +104,34 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
       ...current.settings,
       filters: pruneFilters(dataset, current.settings.filters),
     };
-    if (dataset) {
-      const available = new Set(dataset.datacenters);
-      if (settings.reportDate === '') {
-        settings.reportDate = new Date().toISOString().slice(0, 10);
-      }
-      settings.documentControl = settings.documentControl.map((row) => ({ ...row }));
-      void available;
+    if (settings.reportDate === '') {
+      settings.reportDate = new Date().toISOString().slice(0, 10);
     }
-    set({ dataset, settings });
+    const previousTags = new Map(
+      (current.dataset?.vms ?? []).map((vm) => [vm.name.toLowerCase(), vm.tags ?? []]),
+    );
+    const mergedDataset =
+      dataset && previousTags.size > 0
+        ? {
+            ...dataset,
+            vms: dataset.vms.map((vm) =>
+              vm.tags.length > 0
+                ? vm
+                : { ...vm, tags: previousTags.get(vm.name.toLowerCase()) ?? [] },
+            ),
+          }
+        : dataset;
+    set({ dataset: mergedDataset, settings });
   },
-  updateSettings: (patch) => set((state) => ({ settings: { ...state.settings, ...patch } })),
+  updateSettings: (patch) =>
+    set((state) => {
+      const merged = { ...state.settings, ...patch };
+      const settings =
+        patch.language && patch.language !== state.settings.language
+          ? localizeReportDefaults(merged)
+          : merged;
+      return { settings };
+    }),
   updateFilters: (patch) =>
     set((state) => ({
       settings: {
@@ -162,6 +181,19 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
         jobs: state.veeam.jobs.map((job) => (job.id === id ? { ...job, ...patch } : job)),
       },
     })),
+  setVmTags: (vmName, tags) =>
+    set((state) => {
+      if (!state.dataset) return state;
+      const cleaned = uniqueStrings(tags.map((tag) => tag.trim()).filter(Boolean));
+      return {
+        dataset: {
+          ...state.dataset,
+          vms: state.dataset.vms.map((vm) =>
+            vm.name === vmName ? { ...vm, tags: cleaned } : vm,
+          ),
+        },
+      };
+    }),
   removeVeeamJob: (id) =>
     set((state) => {
       const attachments = state.attachments.filter(
@@ -235,7 +267,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
   replaceFromConfig: (snapshot) =>
     set({
       dataset: snapshot.dataset,
-      settings: snapshot.settings,
+      settings: localizeReportDefaults(snapshot.settings),
       clusterNotes: snapshot.clusterNotes,
       hostNotes: snapshot.hostNotes,
       sectionNotes: snapshot.sectionNotes,

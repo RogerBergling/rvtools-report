@@ -68,7 +68,7 @@ export interface ReportTable {
 
 export interface ReportImages {
   type: 'images';
-  items: Array<{ attachmentId: string; caption: string; alt: string }>;
+  items: Array<{ attachmentId: string; caption: string; alt: string; notes: string }>;
 }
 
 export interface ReportDiagram {

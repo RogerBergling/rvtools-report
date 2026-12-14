@@ -383,7 +383,7 @@ export function buildVeeamDiagramFromJobs(
       id: sourceId,
       kind: 'source',
       title: `${t(language, 'drawio.node.source')} · ${job.sourceSite || '—'}`,
-      subtitle: `${[job.sourceFolder, job.sourceCluster, job.sourceDatastore].filter(Boolean).join(' · ') || t(language, 'app.unknown')} · ${job.sourcePlatform || 'VMware vSphere'}`,
+      subtitle: `${job.sourceTags?.length ? job.sourceTags.map((tag) => `#${tag}`).join(' ') : job.sourceFolder || job.sourceCluster || job.sourceDatastore || t(language, 'app.unknown')} · ${job.sourcePlatform || 'VMware vSphere'}`,
       x: 24,
       y,
       width: 320,
@@ -411,7 +411,7 @@ export function buildVeeamDiagramFromJobs(
       id: destinationId,
       kind: 'destination',
       title: `${t(language, 'drawio.node.destination')} · ${job.destinationSite || '—'}`,
-      subtitle: `${[job.destinationFolder, job.destinationCluster, job.destinationDatastore].filter(Boolean).join(' · ') || t(language, 'app.unknown')} · ${job.destinationPlatform || 'VMware vSphere'}`,
+      subtitle: `${job.destinationFolder || job.destinationCluster || job.destinationDatastore || t(language, 'app.unknown')} · ${job.destinationPlatform || 'VMware vSphere'}`,
       x: 756,
       y,
       width: 320,
@@ -592,7 +592,7 @@ export function diagramToSvg(diagram: DiagramModel): string {
     }
   }
   parts.push(
-    `<text x="24" y="${diagram.height - 16}" class="footer">${escapeXml(diagram.subtitle)} · RVTools Report</text>`,
+    `<text x="24" y="${diagram.height - 16}" class="footer">${escapeXml(diagram.subtitle)}</text>`,
   );
   parts.push('</svg>');
   return parts.join('');

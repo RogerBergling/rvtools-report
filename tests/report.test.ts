@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createDemoWorkspace } from '../src/demo/demo';
-import { defaultSettings } from '../src/domain/defaults';
+import { defaultSettings, localizeReportDefaults, newVeeamJob } from '../src/domain/defaults';
 import {
   clusterStats,
   environmentStats,
   isReplicaName,
+  jobMatchesVm,
   scopeDataset,
   veeamCoverage,
 } from '../src/domain/metrics';
@@ -50,12 +51,36 @@ describe('report metrics', () => {
     expect(cluster.vcpu).toBeGreaterThan(0);
   });
 
+  it('matches VMs by tag for tag-based replication jobs', () => {
+    const job = newVeeamJob({ sourceTags: ['sql'], sourceFolder: '', vmNames: [], vmPatterns: '' });
+    const matched = scoped.vms.filter((vm) => jobMatchesVm(job, vm)).map((vm) => vm.name);
+    expect(matched).toEqual(expect.arrayContaining(['DB-01', 'SQL-01', 'SQL-02']));
+    expect(matched).not.toContain('APP-01');
+  });
+
   it('excludes replica targets from Veeam coverage', () => {
     const coverage = veeamCoverage(scoped, workspace.veeam.jobs);
     expect(coverage.totalVms).toBe(11);
-    expect(coverage.protectedCount).toBe(8);
+    expect(coverage.protectedCount).toBe(9);
     expect(coverage.unprotectedVmNames).not.toContain('APP-01_replica');
-    expect(coverage.coveragePct).toBeCloseTo(72.7, 1);
+    expect(coverage.coveragePct).toBeCloseTo(81.8, 1);
+  });
+});
+
+describe('localised defaults', () => {
+  it('translates the shipped report title, subtitle and classification for Swedish', () => {
+    const settings = localizeReportDefaults({ ...defaultSettings(), language: 'sv' });
+    expect(settings.title).toBe('vSphere-miljörapport');
+    expect(settings.subtitle).toBe('Infrastrukturutvärdering och driftöversikt');
+    expect(settings.classification).toBe('Konfidentiellt — Kund');
+    expect(settings.documentControl.find((row) => row.id === 'status')?.value).toBe('Utkast');
+  });
+
+  it('does not overwrite custom customer text', () => {
+    const custom = { ...defaultSettings(), customerName: 'Acme AB', title: 'Min egen titel' };
+    const settings = localizeReportDefaults({ ...custom, language: 'sv' });
+    expect(settings.title).toBe('Min egen titel');
+    expect(settings.subtitle).toBe('Infrastrukturutvärdering och driftöversikt');
   });
 });
 
@@ -84,6 +109,21 @@ describe('report document', () => {
     expect(disabled.sections.some((section) => section.id === 'diagrams')).toBe(false);
   });
 
+  it('does not describe how the report was created', () => {
+    const swedish = buildReportDocument({
+      snapshot: {
+        ...workspace,
+        settings: { ...workspace.settings, language: 'sv' },
+      },
+    })!;
+    const visible = JSON.stringify(
+      swedish.sections.map((section) => ({ title: section.title, blocks: section.blocks })),
+    );
+    expect(swedish.meta.title).toBe('vSphere-miljörapport');
+    expect(visible).not.toMatch(/tolkades lokalt|RVTools-arbetsboken|Datakällor|Om rapporten|normaliserades/i);
+    expect(visible).not.toMatch(/Generated with|Data sources|About this report|normalised/i);
+  });
+
   it('never puts license keys in report content', () => {
     const document = buildReportDocument({ snapshot: workspace })!;
     expect(JSON.stringify(document)).not.toContain('SECRET');
@@ -102,6 +142,8 @@ describe('report document', () => {
     expect(xml).toContain('Executive summary');
     expect(xml).toContain('Backup and replication');
     expect(xml).not.toContain('SECRET-LICENSE');
+    expect(xml).not.toContain('Generated with');
+    expect(xml).not.toContain('About this report');
   });
 
   it('builds a clean draw.io XML file that parses', () => {

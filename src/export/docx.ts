@@ -493,9 +493,17 @@ function blocksToDocx(
               children: [
                 imageRun(asset, 270, 230, item.alt),
                 new Paragraph({
-                  spacing: { after: 80 },
+                  spacing: { after: item.notes ? 30 : 80 },
                   children: [textRun(item.caption, { size: 14, color: COLORS.muted, italics: true })],
                 }),
+                ...(item.notes
+                  ? [
+                      new Paragraph({
+                        spacing: { after: 80 },
+                        children: [textRun(item.notes, { size: 15, color: COLORS.body })],
+                      }),
+                    ]
+                  : []),
               ],
             });
           });
@@ -526,12 +534,16 @@ function blocksToDocx(
             block.title,
           ),
         );
-        children.push(
-          new Paragraph({
-            spacing: { after: 160 },
-            children: [textRun(block.caption, { size: 14, color: COLORS.muted, italics: true })],
-          }),
-        );
+        if (block.caption) {
+          children.push(
+            new Paragraph({
+              spacing: { after: 160 },
+              children: [textRun(block.caption, { size: 14, color: COLORS.muted, italics: true })],
+            }),
+          );
+        } else {
+          children.push(new Paragraph({ spacing: { after: 160 }, children: [] }));
+        }
         break;
       }
       case 'subheading':
@@ -559,28 +571,7 @@ function coverChildren(report: ReportDocument, assets: ReportAssets): FileChild[
   if (logo) {
     children.push(imageRun(logo, 170, 60, meta.customer));
   } else {
-    children.push(
-      new Paragraph({
-        spacing: { after: 30 },
-        children: [
-          new TextRun({
-            text: 'R',
-            bold: true,
-            size: 32,
-            color: COLORS.white,
-            shading: { fill: accent, type: ShadingType.CLEAR, color: 'auto' },
-            font: 'Calibri',
-          }),
-          new TextRun({
-            text: `  ${t(language, 'app.name')}`,
-            bold: true,
-            size: 24,
-            color: COLORS.ink,
-            font: 'Calibri',
-          }),
-        ],
-      }),
-    );
+    children.push(new Paragraph({ spacing: { after: 30 }, children: [] }));
   }
   children.push(
     new Paragraph({
@@ -660,17 +651,6 @@ function coverChildren(report: ReportDocument, assets: ReportAssets): FileChild[
   if (coverKpis?.type === 'kpis') {
     children.push(kpiTable(coverKpis.items));
   }
-  children.push(
-    new Paragraph({
-      spacing: { before: 280, after: 0 },
-      children: [
-        textRun(`${t(language, 'report.cover.generated')} · ${meta.source.vCenterName}`, {
-          size: 13,
-          color: COLORS.muted,
-        }),
-      ],
-    }),
-  );
   return children;
 }
 
@@ -706,13 +686,7 @@ export async function buildDocxBlob(
       new Paragraph({
         tabStops: [{ type: TabStopType.RIGHT, position: CONTENT_WIDTH }],
         children: [
-          textRun(
-            t(language, 'report.footer.generated', {
-              date: formatDate(report.meta.reportDate, language),
-              version: report.meta.source.rvtoolsVersion,
-            }),
-            { size: 12, color: '94A3B8' },
-          ),
+          textRun(report.meta.title, { size: 12, color: '94A3B8' }),
           new TextRun({ text: '\t', size: 12 }),
           textRun(`${t(language, 'report.page')} `, { size: 12, color: '94A3B8' }),
           new TextRun({ children: [PageNumber.CURRENT], size: 12, color: '94A3B8' }),
@@ -734,12 +708,6 @@ export async function buildDocxBlob(
       headingStyleRange: '1-2',
       beginDirty: true,
       tabLeader: LeaderType.DOT,
-    }),
-    new Paragraph({
-      spacing: { before: 120, after: 200 },
-      children: [
-        textRun(t(language, 'report.tocNote'), { size: 14, color: COLORS.muted, italics: true }),
-      ],
     }),
   );
 
@@ -783,8 +751,8 @@ export async function buildDocxBlob(
     title: report.meta.title,
     subject: report.meta.subtitle,
     creator: report.meta.preparedBy,
-    description: `RVTools report for ${report.meta.customer}`,
-    keywords: `RVTools, VMware, vSphere, ${report.meta.customer}`,
+    description: `Report for ${report.meta.customer}`,
+    keywords: `VMware, vSphere, ${report.meta.customer}`,
     features: { updateFields: true },
     styles: {
       default: {

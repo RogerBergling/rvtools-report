@@ -220,6 +220,7 @@ export function parseRvtoolsWorkbook(options: ParseWorkbookOptions): Dataset {
   const vPartition = readSheet(workbook, 'vPartition');
   const vSnapshot = readSheet(workbook, 'vSnapshot');
   const vTools = readSheet(workbook, 'vTools');
+  const vTags = readSheet(workbook, 'vTags');
   const vHealth = readSheet(workbook, 'vHealth');
   const vLicense = readSheet(workbook, 'vLicense');
   const vRP = readSheet(workbook, 'vRP');
@@ -457,6 +458,34 @@ export function parseRvtoolsWorkbook(options: ParseWorkbookOptions): Dataset {
     networkByName.set(key, entry);
   });
 
+  const vInfoGet = rowGetter(vInfo);
+  const tagsByVm = new Map<string, string[]>();
+  const addTags = (vmName: string, value: unknown) => {
+    const key = vmName.toLowerCase();
+    const incoming = text(value)
+      .split(/[,;\n]/)
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+    if (!key || incoming.length === 0) return;
+    tagsByVm.set(key, uniqueStrings([...(tagsByVm.get(key) ?? []), ...incoming]));
+  };
+  const tagHeaderKeys = new Set(['tag', 'tags', 'vm tag', 'vm tags', 'vmtag', 'vmtags']);
+  const infoTagHeaders = vInfo.headers.filter((header) => tagHeaderKeys.has(headerKey(header)));
+  if (infoTagHeaders.length > 0) {
+    vInfo.rows.forEach((row) => {
+      const vmName = text(vInfoGet(row, 'VM'));
+      if (!vmName) return;
+      for (const header of infoTagHeaders) addTags(vmName, vInfoGet(row, header));
+    });
+  }
+  const tagsGet = vTags ? rowGetter(vTags) : null;
+  vTags?.rows.forEach((row) => {
+    if (!tagsGet) return;
+    const vmName = text(tagsGet(row, 'VM')) || text(tagsGet(row, 'Name'));
+    const tagValue = text(tagsGet(row, 'Tag')) || text(tagsGet(row, 'Tags'));
+    addTags(vmName, tagValue);
+  });
+
   const folderByVm = new Map<string, string>();
   const partitionGet = vPartition ? rowGetter(vPartition) : null;
   vPartition?.rows.forEach((row) => {
@@ -469,7 +498,6 @@ export function parseRvtoolsWorkbook(options: ParseWorkbookOptions): Dataset {
   });
 
   const vms: RvVm[] = [];
-  const vInfoGet = rowGetter(vInfo);
   vInfo.rows.forEach((row, index) => {
     const name = text(vInfoGet(row, 'VM'));
     if (!name) return;
@@ -515,6 +543,7 @@ export function parseRvtoolsWorkbook(options: ParseWorkbookOptions): Dataset {
       smbiosUuid: text(vInfoGet(row, 'SMBIOS UUID')),
       vmId: text(vInfoGet(row, 'VM ID')),
       annotation: text(vInfoGet(row, 'Annotation')),
+      tags: tagsByVm.get(key) ?? [],
       networks: uniqueStrings(network?.networks ?? []),
       ips,
       macs: uniqueStrings(network?.macs ?? []),

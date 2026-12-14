@@ -260,6 +260,16 @@ export function MediaManager() {
                       })
                     }
                   />
+                  <textarea
+                    className="textarea"
+                    style={{ minHeight: 58, fontSize: '0.74rem' }}
+                    value={attachment.notes ?? ''}
+                    aria-label={t(language, 'media.notesLabel')}
+                    placeholder={t(language, 'media.notesPlaceholder')}
+                    onChange={(event) =>
+                      updateAttachment(attachment.id, { notes: event.target.value })
+                    }
+                  />
                   <select
                     className="select"
                     value={attachment.section}

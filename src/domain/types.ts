@@ -91,6 +91,7 @@ export interface RvVm {
   smbiosUuid: string;
   vmId: string;
   annotation: string;
+  tags: string[];
   networks: string[];
   ips: string[];
   macs: string[];
@@ -424,13 +425,23 @@ export interface VeeamJob {
   restoreVerified: 'yes' | 'no' | 'unknown';
   vmNames: string[];
   vmPatterns: string;
+  sourceTags: string[];
   notes: string;
+}
+
+export interface VeeamTarget {
+  id: string;
+  site: string;
+  folder: string;
+  cluster: string;
+  datastore: string;
 }
 
 export interface VeeamConfig {
   intro: string;
   notes: string;
   jobs: VeeamJob[];
+  targets: VeeamTarget[];
 }
 
 export interface AttachmentMeta {
@@ -441,6 +452,7 @@ export interface AttachmentMeta {
   entityId?: string;
   caption: string;
   alt: string;
+  notes: string;
   mime: string;
   width: number;
   height: number;

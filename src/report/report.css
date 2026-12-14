@@ -257,6 +257,14 @@
   margin-top: 4px;
 }
 
+.report-image-note {
+  color: var(--report-ink);
+  font-size: 8.4pt;
+  line-height: 1.4;
+  margin: 3px 0 0 !important;
+  white-space: pre-wrap;
+}
+
 .report-image-missing {
   border: 1px dashed #cbd5e1;
   border-radius: 7px;
@@ -546,14 +554,6 @@
 @page {
   size: A4;
   margin: 15mm 14mm 18mm;
-  @bottom-left {
-    content: "RVTools Report";
-    color: #94a3b8;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 6.8pt;
-    vertical-align: top;
-    padding-top: 5mm;
-  }
   @bottom-right {
     content: counter(page) " / " counter(pages);
     color: #94a3b8;
@@ -565,9 +565,6 @@
 }
 
 @page:first {
-  @bottom-left {
-    content: none;
-  }
   @bottom-right {
     content: none;
   }

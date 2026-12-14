@@ -146,6 +146,7 @@ function Blocks({ blocks, images }: { blocks: ReportBlock[]; images: Map<string,
                       <div className="report-image-missing">Image unavailable</div>
                     )}
                     <figcaption>{item.caption}</figcaption>
+                    {item.notes ? <p className="report-image-note">{item.notes}</p> : null}
                   </figure>
                 ))}
               </div>
@@ -157,7 +158,7 @@ function Blocks({ blocks, images }: { blocks: ReportBlock[]; images: Map<string,
                   src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(diagramToSvg(block.diagram))}`}
                   alt={block.title}
                 />
-                <figcaption>{block.caption}</figcaption>
+                {block.caption ? <figcaption>{block.caption}</figcaption> : null}
               </figure>
             );
           case 'subheading':
@@ -197,10 +198,7 @@ function Cover({
         {logo ? (
           <img src={logo} alt={meta.customer} className="report-cover-logo" />
         ) : (
-          <div className="report-cover-wordmark">
-            <span className="report-cover-mark">R</span>
-            <span>{t(meta.language, 'app.name')}</span>
-          </div>
+          <span aria-hidden="true" />
         )}
         <span className="report-classification">{meta.classification}</span>
       </div>
@@ -234,10 +232,6 @@ function Cover({
           ))}
         </div>
       ) : null}
-      <div className="report-cover-footer">
-        <span>{t(meta.language, 'report.cover.generated')}</span>
-        <span>{meta.source.vCenterName}</span>
-      </div>
     </section>
   );
 }
@@ -288,10 +282,6 @@ export function ReportPreview({ document, images }: ReportPreviewProps) {
           </section>
         );
       })}
-      <div className="report-print-footer" aria-hidden="true">
-        <span>{meta.title}</span>
-        <span>{meta.classification}</span>
-      </div>
     </div>
   );
 }

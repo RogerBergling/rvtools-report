@@ -261,20 +261,21 @@ interface VmInput {
   snapshotSizeMiB?: number;
   network: string;
   replica?: boolean;
+  tags?: string[];
 }
 
 const vmInputs: VmInput[] = [
-  { name: 'APP-01', cluster: 'PROD-CLUSTER', host: hostNames.prod1, datacenter: 'PROD', folder: '/PROD/Applications', powerState: 'poweredOn', cpus: 4, memoryMiB: 16 * GB, provisionedMiB: 180 * GB, inUseMiB: 98 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.11', tools: 'toolsOk', network: 'APP-VLAN-100' },
-  { name: 'APP-02', cluster: 'PROD-CLUSTER', host: hostNames.prod1, datacenter: 'PROD', folder: '/PROD/Applications', powerState: 'poweredOn', cpus: 4, memoryMiB: 16 * GB, provisionedMiB: 180 * GB, inUseMiB: 102 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.12', tools: 'toolsOk', network: 'APP-VLAN-100' },
-  { name: 'APP-03', cluster: 'PROD-CLUSTER', host: hostNames.prod1, datacenter: 'PROD', folder: '/PROD/Applications', powerState: 'poweredOn', cpus: 8, memoryMiB: 32 * GB, provisionedMiB: 420 * GB, inUseMiB: 310 * GB, guestOs: 'Ubuntu Linux (64-bit)', ip: '192.0.2.13', tools: 'toolsOld', snapshots: 2, snapshotSizeMiB: 640 * GB, network: 'APP-VLAN-100' },
-  { name: 'APP-04', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Applications', powerState: 'poweredOn', cpus: 4, memoryMiB: 16 * GB, provisionedMiB: 160 * GB, inUseMiB: 88 * GB, guestOs: 'Rocky Linux (64-bit)', ip: '192.0.2.14', tools: 'toolsOk', network: 'APP-VLAN-100' },
-  { name: 'APP-05', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Applications', powerState: 'poweredOn', cpus: 2, memoryMiB: 8 * GB, provisionedMiB: 80 * GB, inUseMiB: 42 * GB, guestOs: 'Microsoft Windows Server 2019 (64-bit)', ip: '192.0.2.15', tools: 'toolsNotInstalled', network: 'APP-VLAN-100' },
-  { name: 'WEB-01', cluster: 'PROD-CLUSTER', host: hostNames.prod1, datacenter: 'PROD', folder: '/PROD/Web', powerState: 'poweredOn', cpus: 4, memoryMiB: 8 * GB, provisionedMiB: 100 * GB, inUseMiB: 52 * GB, guestOs: 'Rocky Linux (64-bit)', ip: '192.0.2.21', tools: 'toolsOk', network: 'WEB-VLAN-110' },
-  { name: 'WEB-02', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Web', powerState: 'poweredOn', cpus: 4, memoryMiB: 8 * GB, provisionedMiB: 100 * GB, inUseMiB: 49 * GB, guestOs: 'Rocky Linux (64-bit)', ip: '192.0.2.22', tools: 'toolsOk', network: 'WEB-VLAN-110' },
-  { name: 'DB-01', cluster: 'PROD-CLUSTER', host: hostNames.prod1, datacenter: 'PROD', folder: '/PROD/Databases', powerState: 'poweredOn', cpus: 8, memoryMiB: 64 * GB, provisionedMiB: 900 * GB, inUseMiB: 710 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.31', tools: 'toolsOk', snapshots: 1, snapshotSizeMiB: 480 * GB, network: 'DB-VLAN-120' },
-  { name: 'DB-02', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Databases', powerState: 'poweredOff', cpus: 8, memoryMiB: 64 * GB, provisionedMiB: 900 * GB, inUseMiB: 420 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.32', tools: 'toolsNotInstalled', network: 'DB-VLAN-120' },
-  { name: 'SQL-01', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Databases', powerState: 'poweredOn', cpus: 8, memoryMiB: 96 * GB, provisionedMiB: 1_200 * GB, inUseMiB: 850 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.41', tools: 'toolsOld', snapshots: 3, snapshotSizeMiB: 1_100 * GB, network: 'DB-VLAN-120' },
-  { name: 'SQL-02', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Databases', powerState: 'poweredOn', cpus: 8, memoryMiB: 96 * GB, provisionedMiB: 1_200 * GB, inUseMiB: 920 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.42', tools: 'toolsOk', network: 'DB-VLAN-120' },
+  { name: 'APP-01', cluster: 'PROD-CLUSTER', host: hostNames.prod1, datacenter: 'PROD', folder: '/PROD/Applications', powerState: 'poweredOn', cpus: 4, memoryMiB: 16 * GB, provisionedMiB: 180 * GB, inUseMiB: 98 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.11', tools: 'toolsOk', network: 'APP-VLAN-100', tags: ['daily', 'app'] },
+  { name: 'APP-02', cluster: 'PROD-CLUSTER', host: hostNames.prod1, datacenter: 'PROD', folder: '/PROD/Applications', powerState: 'poweredOn', cpus: 4, memoryMiB: 16 * GB, provisionedMiB: 180 * GB, inUseMiB: 102 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.12', tools: 'toolsOk', network: 'APP-VLAN-100', tags: ['daily', 'app'] },
+  { name: 'APP-03', cluster: 'PROD-CLUSTER', host: hostNames.prod1, datacenter: 'PROD', folder: '/PROD/Applications', powerState: 'poweredOn', cpus: 8, memoryMiB: 32 * GB, provisionedMiB: 420 * GB, inUseMiB: 310 * GB, guestOs: 'Ubuntu Linux (64-bit)', ip: '192.0.2.13', tools: 'toolsOld', snapshots: 2, snapshotSizeMiB: 640 * GB, network: 'APP-VLAN-100', tags: ['daily', 'app'] },
+  { name: 'APP-04', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Applications', powerState: 'poweredOn', cpus: 4, memoryMiB: 16 * GB, provisionedMiB: 160 * GB, inUseMiB: 88 * GB, guestOs: 'Rocky Linux (64-bit)', ip: '192.0.2.14', tools: 'toolsOk', network: 'APP-VLAN-100', tags: ['daily', 'app'] },
+  { name: 'APP-05', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Applications', powerState: 'poweredOn', cpus: 2, memoryMiB: 8 * GB, provisionedMiB: 80 * GB, inUseMiB: 42 * GB, guestOs: 'Microsoft Windows Server 2019 (64-bit)', ip: '192.0.2.15', tools: 'toolsNotInstalled', network: 'APP-VLAN-100', tags: ['daily', 'app'] },
+  { name: 'WEB-01', cluster: 'PROD-CLUSTER', host: hostNames.prod1, datacenter: 'PROD', folder: '/PROD/Web', powerState: 'poweredOn', cpus: 4, memoryMiB: 8 * GB, provisionedMiB: 100 * GB, inUseMiB: 52 * GB, guestOs: 'Rocky Linux (64-bit)', ip: '192.0.2.21', tools: 'toolsOk', network: 'WEB-VLAN-110', tags: ['web'] },
+  { name: 'WEB-02', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Web', powerState: 'poweredOn', cpus: 4, memoryMiB: 8 * GB, provisionedMiB: 100 * GB, inUseMiB: 49 * GB, guestOs: 'Rocky Linux (64-bit)', ip: '192.0.2.22', tools: 'toolsOk', network: 'WEB-VLAN-110', tags: ['web'] },
+  { name: 'DB-01', cluster: 'PROD-CLUSTER', host: hostNames.prod1, datacenter: 'PROD', folder: '/PROD/Databases', powerState: 'poweredOn', cpus: 8, memoryMiB: 64 * GB, provisionedMiB: 900 * GB, inUseMiB: 710 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.31', tools: 'toolsOk', snapshots: 1, snapshotSizeMiB: 480 * GB, network: 'DB-VLAN-120', tags: ['daily', 'sql'] },
+  { name: 'DB-02', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Databases', powerState: 'poweredOff', cpus: 8, memoryMiB: 64 * GB, provisionedMiB: 900 * GB, inUseMiB: 420 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.32', tools: 'toolsNotInstalled', network: 'DB-VLAN-120', tags: ['daily', 'sql'] },
+  { name: 'SQL-01', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Databases', powerState: 'poweredOn', cpus: 8, memoryMiB: 96 * GB, provisionedMiB: 1_200 * GB, inUseMiB: 850 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.41', tools: 'toolsOld', snapshots: 3, snapshotSizeMiB: 1_100 * GB, network: 'DB-VLAN-120', tags: ['daily', 'sql'] },
+  { name: 'SQL-02', cluster: 'PROD-CLUSTER', host: hostNames.prod2, datacenter: 'PROD', folder: '/PROD/Databases', powerState: 'poweredOn', cpus: 8, memoryMiB: 96 * GB, provisionedMiB: 1_200 * GB, inUseMiB: 920 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '192.0.2.42', tools: 'toolsOk', network: 'DB-VLAN-120', tags: ['daily', 'sql'] },
   { name: 'APP-01_replica', cluster: 'DR-CLUSTER', host: hostNames.dr1, datacenter: 'DR', folder: '/DR/Replicas', powerState: 'poweredOff', cpus: 4, memoryMiB: 16 * GB, provisionedMiB: 180 * GB, inUseMiB: 98 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '', tools: 'toolsNotInstalled', network: 'DR-VLAN-200', replica: true },
   { name: 'APP-02_replica', cluster: 'DR-CLUSTER', host: hostNames.dr1, datacenter: 'DR', folder: '/DR/Replicas', powerState: 'poweredOff', cpus: 4, memoryMiB: 16 * GB, provisionedMiB: 180 * GB, inUseMiB: 102 * GB, guestOs: 'Microsoft Windows Server 2022 (64-bit)', ip: '', tools: 'toolsNotInstalled', network: 'DR-VLAN-200', replica: true },
   { name: 'APP-03_replica', cluster: 'DR-CLUSTER', host: hostNames.dr1, datacenter: 'DR', folder: '/DR/Replicas', powerState: 'poweredOff', cpus: 8, memoryMiB: 32 * GB, provisionedMiB: 420 * GB, inUseMiB: 310 * GB, guestOs: 'Ubuntu Linux (64-bit)', ip: '', tools: 'toolsNotInstalled', network: 'DR-VLAN-200', replica: true },
@@ -322,6 +323,7 @@ const vms: RvVm[] = vmInputs.map((input, index) => {
     smbiosUuid: `DEMO-SMBIOS-${String(index + 1).padStart(4, '0')}`,
     vmId: `vm-${1000 + index}`,
     annotation: '',
+    tags: input.tags ?? [],
     networks: input.network ? [input.network] : [],
     ips: input.ip ? [input.ip] : [],
     macs: input.network ? [`00:50:56:00:${String(index + 1).padStart(2, '0')}:01`] : [],
@@ -503,10 +505,6 @@ export function createDemoWorkspace(): WorkspaceSnapshot {
   settings.classification = 'Confidential — Customer';
   settings.narrative.executiveSummary =
     'This review documents the production and disaster recovery vSphere platform. The environment is healthy overall, with capacity headroom on production compute. The main attention points are datastore free space, long-running snapshots and Veeam job coverage for selected application VMs.';
-  settings.narrative.scope =
-    'The report is based on the RVTools export provided by the customer and the Veeam jobs documented by the delivery team. No live performance collection was performed.';
-  settings.narrative.methodology =
-    'RVTools data was normalised and reviewed for capacity, configuration, snapshots, VMware Tools and data-protection coverage. Findings were validated against the documented design notes.';
   settings.narrative.recommendations =
     'Reduce snapshot retention on APP-03 and SQL-01, validate datastore headroom before the next growth cycle, upgrade VMware Tools on the affected VMs and extend Veeam coverage to every production VM in scope.';
   settings.narrative.nextSteps =
@@ -576,13 +574,13 @@ export function createDemoWorkspace(): WorkspaceSnapshot {
       veeam:
         'Veeam protects selected production workloads with replication to the DR cluster. Backup copy jobs are documented separately for database workloads.',
       health:
-        'The findings below are exported by RVTools and should be validated with the customer before remediation.',
+        'The findings below should be validated with the customer before remediation.',
     },
     veeam: {
       intro:
-        'Veeam replicates selected production VMs to the DR cluster and maintains backup copies for database workloads. The jobs below are documented manually because RVTools does not export Veeam configuration.',
+        'Veeam replicates selected production VMs to the DR cluster and maintains backup copies for database workloads.',
       notes:
-        'Coverage is calculated against the VM inventory in the report scope. Confirm job membership with the backup owner before publishing.',
+        'Confirm job membership with the backup owner before publishing.',
       jobs: [
         newVeeamJob({
           id: 'demo-veeam-app',
@@ -634,6 +632,10 @@ export function createDemoWorkspace(): WorkspaceSnapshot {
           vmPatterns: '',
           notes: 'Last run completed with a warning. Restore verification is scheduled for next month.',
         }),
+      ],
+      targets: [
+        { id: 'demo-target-apps', site: 'DR', folder: '/DR/Replicas', cluster: 'DR-CLUSTER', datastore: 'DR-VOL01' },
+        { id: 'demo-target-repo', site: 'DR', folder: 'DR-REPO-01', cluster: 'DR-CLUSTER', datastore: 'DR-VOL02' },
       ],
     },
     attachments: [],

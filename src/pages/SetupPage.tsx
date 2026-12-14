@@ -5,6 +5,7 @@ import { scopeDataset, veeamCoverage } from '../domain/metrics';
 import { reportSectionTitle, t } from '../lib/i18n';
 import { useWorkspace } from '../store/workspace';
 import { useUi } from '../store/ui';
+import { newId } from '../lib/ids';
 import { availableDiagrams, buildDiagramArchive } from '../export/drawio';
 import { downloadBlob } from '../lib/download';
 import { Icon } from '../components/Icon';
@@ -279,7 +280,7 @@ export function SetupPage() {
                   updateSettings({
                     documentControl: [
                       ...settings.documentControl,
-                      { id: crypto.randomUUID(), label: 'Field', value: '' },
+                      { id: newId(), label: 'Field', value: '' },
                     ],
                   })
                 }
@@ -557,15 +558,6 @@ export function SetupPage() {
                 className="textarea"
                 value={settings.narrative.scope}
                 onChange={(event) => updateNarrative('scope', event.target.value)}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="narrative-method">{t(language, 'setup.narrative.methodology')}</label>
-              <textarea
-                id="narrative-method"
-                className="textarea"
-                value={settings.narrative.methodology}
-                onChange={(event) => updateNarrative('methodology', event.target.value)}
               />
             </div>
             <div className="field">

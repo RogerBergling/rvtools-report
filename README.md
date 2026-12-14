@@ -38,16 +38,24 @@ Synthetic demo environment; no customer data is shown.
 - **Lets you choose the data.** Filter by datacenter, cluster, power state, replica or
   template, exclude VM-name patterns, select VM table columns, hide IPs or serial numbers,
   and choose whether host detail pages are written.
+- **Customer-safe report content.** Reports omit tooling/methodology/generated-by text,
+  license keys and internal import notes. Switching the report language to Swedish also
+  translates the shipped default title, subtitle, classification and document-control
+  values while preserving any custom customer text.
 - **Adds human context.** Rich notes and custom configuration fields for every cluster
   and host, plus section-level observations. Notes flow into the matching report section.
 - **Documents Veeam manually.** RVTools does not export Veeam configuration, so the app
   provides a first-class job editor for **replication** and **backup copy** jobs. Multiple
-  folder-to-folder jobs can be documented, with source/destination sites, folders,
-  clusters, repositories, schedule, retention, RPO, last result and restore verification.
-  Coverage is calculated against the filtered VM inventory. Replica target VMs
-  (`*_replica`) and templates are excluded from the coverage denominator.
-- **Accepts screenshots.** Attach PNG, JPEG or WebP evidence to a section, cluster, host
-  or Veeam job. Images are resized, re-encoded (removing EXIF metadata) and stored in the
+  jobs can be documented with source/destination sites, folders, clusters, datastores or
+  repositories, schedule, retention, RPO, last result and restore verification. A visual
+  **folder/tag replication map** lets you drag source folders or VM tags onto destination
+  folders to create jobs, or select a source and click “Map here”. VM tags can be added
+  manually when the RVTools export does not include them. Coverage is calculated against
+  the filtered VM inventory; replica target VMs (`*_replica`) and templates are excluded
+  from the coverage denominator.
+- **Accepts screenshots with notes.** Attach PNG, JPEG or WebP evidence to a section,
+  cluster, host or Veeam job, then add a caption and a note that appears under the image
+  in the report. Images are resized, re-encoded (removing EXIF metadata) and stored in the
   browser. They are embedded in Word and PDF and included in config archives.
 - **Produces four deliverables.**
   - **Print / Save as PDF** from a dedicated print stylesheet with A4 pagination, page
@@ -153,7 +161,7 @@ generated reports or config archives.
 
 | Sheet | Used for |
 | --- | --- |
-| `vInfo` | VM inventory, power state, guest OS, vCPU, memory, capacity, IP, annotations |
+| `vInfo` | VM inventory, power state, guest OS, vCPU, memory, capacity, IP, annotations, tags if present |
 | `vHost` | Host hardware, ESXi, utilisation, DNS/NTP, certificate expiry |
 | `vCluster` | HA, DRS, admission control and cluster capacity |
 | `vDatastore` | Capacity, provisioning, free space and host mapping |
@@ -186,6 +194,8 @@ anywhere.
 
 - **100% browser-side.** There is no backend, no analytics, no telemetry and no `fetch`
   to a remote service. Parsing, image processing and document generation run in the tab.
+  The app also works on plain HTTP origins where `crypto.randomUUID()` is unavailable;
+  IDs fall back to a `crypto.getRandomValues()` implementation.
 - **Local storage.** Workspace state and images live in IndexedDB. The selected theme is
   stored in `localStorage`. Clearing browser storage or using a private window can remove
   the workspace; export a config archive for durable backups.
@@ -249,7 +259,9 @@ docs/                screenshots and icon
 - Veeam configuration is intentionally manual because RVTools does not export it.
 - Folder-based Veeam matching depends on VM folder values in the export. Where RVTools
   leaves those blank, the app falls back to `vPartition` folders; otherwise select VMs
-  explicitly or use name patterns.
+  explicitly, use name patterns, or create tags in the Veeam page.
+- VM tags are read from RVTools when present. This export format does not include tags, so
+  tags can be added manually and are saved in the workspace/config archive.
 - Coverage excludes replica target VMs (names containing `_replica`) and templates.
 - Direct PDF generation and Word TOC fields depend on the browser/Word updating fields;
   the print view uses Chromium's paged-media support.

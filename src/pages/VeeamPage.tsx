@@ -11,7 +11,52 @@ import { availableDiagrams, buildDiagramArchive } from '../export/drawio';
 import { downloadBlob } from '../lib/download';
 import { Icon } from '../components/Icon';
 import { ScreenshotUploader } from '../components/ScreenshotUploader';
+import { VeeamMappingBoard } from '../components/VeeamMappingBoard';
 import { PageHeader, EmptyState, Toggle } from '../components/ui';
+
+function TagListInput({
+  value,
+  onChange,
+  language,
+}: {
+  value: string[];
+  onChange: (values: string[]) => void;
+  language: 'en' | 'sv';
+}) {
+  const joined = value.join(', ');
+  const [draft, setDraft] = useState({ base: joined, text: joined });
+  const text = draft.base === joined ? draft.text : joined;
+  const setText = (next: string) => setDraft({ base: joined, text: next });
+  const commit = () => {
+    const seen = new Set<string>();
+    const next: string[] = [];
+    for (const part of text.split(/[,;\n]/)) {
+      const tag = part.trim();
+      const key = tag.toLowerCase();
+      if (!tag || seen.has(key)) continue;
+      seen.add(key);
+      next.push(tag);
+    }
+    setText(next.join(', '));
+    if (next.join('|') !== value.join('|')) onChange(next);
+  };
+  return (
+    <>
+      <input
+        className="input"
+        value={text}
+        placeholder="backup-app, daily"
+        aria-label={t(language, 'veeam.sourceTags')}
+        onChange={(event) => setText(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') commit();
+        }}
+      />
+      <p className="field-hint">{t(language, 'veeam.sourceTagsHint')}</p>
+    </>
+  );
+}
 
 function JobCard({
   job,
@@ -313,6 +358,14 @@ function JobCard({
             <p className="field-hint">{t(language, 'veeam.vmPatternsHint')}</p>
           </div>
           <div className="field span-2">
+            <label>{t(language, 'veeam.sourceTags')}</label>
+            <TagListInput
+              value={job.sourceTags ?? []}
+              language={language}
+              onChange={(sourceTags) => updateJob(job.id, { sourceTags })}
+            />
+          </div>
+          <div className="field span-2">
             <label>{t(language, 'veeam.notes')}</label>
             <textarea
               className="textarea"
@@ -402,6 +455,20 @@ export function VeeamPage() {
     [coverage, language, veeam.jobs],
   );
 
+  function addJob(type: VeeamJob['type']) {
+    addVeeamJob(
+      newVeeamJob({
+        type,
+        name: type === 'backupCopy' ? 'New backup copy job' : 'New replication job',
+      }),
+    );
+    showToast(t(language, 'veeam.jobAdded'), 'success');
+    window.setTimeout(() => {
+      const cards = document.querySelectorAll('.job-card');
+      cards[cards.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+  }
+
   if (!dataset || !scoped || !coverage) {
     return (
       <div>
@@ -452,14 +519,14 @@ export function VeeamPage() {
             <button
               type="button"
               className="btn small"
-              onClick={() => addVeeamJob(newVeeamJob({ type: 'replication', name: 'New replication job' }))}
+              onClick={() => addJob('replication')}
             >
               <Icon name="plus" size={14} /> {t(language, 'veeam.addReplication')}
             </button>
             <button
               type="button"
               className="btn small"
-              onClick={() => addVeeamJob(newVeeamJob({ type: 'backupCopy', name: 'New backup copy job' }))}
+              onClick={() => addJob('backupCopy')}
             >
               <Icon name="plus" size={14} /> {t(language, 'veeam.addBackupCopy')}
             </button>
@@ -469,6 +536,8 @@ export function VeeamPage() {
           </>
         }
       />
+
+      <VeeamMappingBoard />
 
       <div className="grid-2" style={{ marginBottom: 16 }}>
         <div className="panel">
@@ -588,7 +657,7 @@ export function VeeamPage() {
             <button
               type="button"
               className="btn primary"
-              onClick={() => addVeeamJob(newVeeamJob())}
+              onClick={() => addJob('replication')}
             >
               <Icon name="plus" size={16} /> {t(language, 'veeam.addJob')}
             </button>

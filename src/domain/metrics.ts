@@ -231,8 +231,7 @@ export function jobMatchesVm(job: VeeamJob, vm: RvVm): boolean {
   const vmName = vm.name.toLowerCase();
   const explicitNames = job.vmNames.map((name) => name.toLowerCase());
   const patterns = parsePatterns(job.vmPatterns);
-  const hasExplicitSelection = explicitNames.length > 0 || patterns.length > 0;
-  const nameMatch =
+  const explicitMatch =
     explicitNames.includes(vmName) || (patterns.length > 0 && matchesPatterns(vm.name, patterns));
   const normalizedSourceFolder = job.sourceFolder.trim().replace(/\/+$/, '').toLowerCase();
   const normalizedVmFolder = vm.folder.trim().replace(/\/+$/, '').toLowerCase();
@@ -241,13 +240,24 @@ export function jobMatchesVm(job: VeeamJob, vm: RvVm): boolean {
     normalizedVmFolder.length > 0 &&
     (normalizedVmFolder === normalizedSourceFolder ||
       normalizedVmFolder.startsWith(`${normalizedSourceFolder}/`));
+  const sourceTags = job.sourceTags ?? [];
+  const tagMatch =
+    sourceTags.length > 0 &&
+    vm.tags.some((tag) => matchesPatterns(tag, sourceTags));
   const clusterMatch =
     !job.sourceCluster || vm.cluster.toLowerCase() === job.sourceCluster.toLowerCase();
-
-  if (hasExplicitSelection) return nameMatch && clusterMatch;
-  if (normalizedSourceFolder) return folderMatch && clusterMatch;
-  if (job.sourceCluster) return clusterMatch;
-  return false;
+  const hasSelector =
+    explicitNames.length > 0 ||
+    patterns.length > 0 ||
+    normalizedSourceFolder.length > 0 ||
+    sourceTags.length > 0;
+  const selectorMatch =
+    explicitMatch ||
+    folderMatch ||
+    tagMatch ||
+    (!hasSelector && Boolean(job.sourceCluster) && clusterMatch);
+  if (!selectorMatch) return false;
+  return clusterMatch;
 }
 
 export function veeamCoverage(dataset: Dataset, jobs: VeeamJob[]): VeeamCoverage {

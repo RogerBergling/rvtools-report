@@ -14,9 +14,9 @@ function buildWorkbook(): Uint8Array {
       ['VMware vCenter Server', 'linux-x64', 'VirtualCenter', '8.0.3.0', '8.0.3', '24022510', 'VMware vCenter Server 8.0.3', 'vcenter.lab.example', 'demo-vc-uuid'],
     ],
     vInfo: [
-      ['VM', 'Powerstate', 'Template', 'DNS Name', 'CPUs', 'Memory', 'Provisioned MiB', 'In Use MiB', 'Folder', 'Datacenter', 'Cluster', 'Host', 'OS according to the configuration file', 'VM UUID', 'VM ID', 'Primary IP Address', 'Annotation', 'Disks', 'NICs'],
-      ['APP-01', 'poweredOn', 'False', 'app-01.lab.example', 4, 16384, 180000, 98000, '/PROD/Applications', 'PROD', 'PROD-CLUSTER', 'esx-01.lab.example', 'Microsoft Windows Server 2022 (64-bit)', 'vm-uuid-1', 'vm-1', '192.0.2.10', '', 1, 1],
-      ['DB-01', 'poweredOff', 'False', '', 8, 65536, 900000, 420000, '', 'PROD', 'PROD-CLUSTER', 'esx-01.lab.example', 'Microsoft Windows Server 2022 (64-bit)', 'vm-uuid-2', 'vm-2', '', '', 1, 0],
+      ['VM', 'Powerstate', 'Template', 'DNS Name', 'CPUs', 'Memory', 'Provisioned MiB', 'In Use MiB', 'Folder', 'Datacenter', 'Cluster', 'Host', 'OS according to the configuration file', 'VM UUID', 'VM ID', 'Primary IP Address', 'Annotation', 'Disks', 'NICs', 'Tags'],
+      ['APP-01', 'poweredOn', 'False', 'app-01.lab.example', 4, 16384, 180000, 98000, '/PROD/Applications', 'PROD', 'PROD-CLUSTER', 'esx-01.lab.example', 'Microsoft Windows Server 2022 (64-bit)', 'vm-uuid-1', 'vm-1', '192.0.2.10', '', 1, 1, 'daily, app'],
+      ['DB-01', 'poweredOff', 'False', '', 8, 65536, 900000, 420000, '', 'PROD', 'PROD-CLUSTER', 'esx-01.lab.example', 'Microsoft Windows Server 2022 (64-bit)', 'vm-uuid-2', 'vm-2', '', '', 1, 0, ''],
     ],
     vHost: [
       ['Host', 'Datacenter', 'Cluster', 'CPU Model', 'Speed', 'Cores per CPU', '# CPU', '# Memory', 'CPU usage %', 'Memory usage %', '# VMs', '# VMs total', '# vCPUs', 'vRAM', 'ESX Version', 'Serial number', 'Assigned License(s)', 'Certificate Expiry Date', 'NTPD running', 'NTP Server(s)', 'Time Zone Name', 'Vendor', 'Model'],
@@ -110,6 +110,8 @@ describe('RVTools parser', () => {
     expect(app?.snapshotSizeMiB).toBe(2048);
     expect(app?.networks).toContain('APP-VLAN-100');
     expect(app?.ips).toContain('192.0.2.10');
+    expect(app?.tags).toEqual(['daily', 'app']);
+    expect(db?.tags).toEqual([]);
     expect(db?.folder).toBe('/PROD/Databases');
     expect(dataset.health.find((finding) => finding.name === 'esx-01.lab.example')?.severity).toBe(
       'critical',
