@@ -168,6 +168,7 @@ export function defaultVeeam(): VeeamConfig {
     notes: '',
     jobs: [],
     targets: [],
+    customFolders: [],
   };
 }
 

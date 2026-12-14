@@ -442,6 +442,7 @@ export interface VeeamConfig {
   notes: string;
   jobs: VeeamJob[];
   targets: VeeamTarget[];
+  customFolders: string[];
 }
 
 export interface AttachmentMeta {

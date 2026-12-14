@@ -633,6 +633,7 @@ export function createDemoWorkspace(): WorkspaceSnapshot {
           notes: 'Last run completed with a warning. Restore verification is scheduled for next month.',
         }),
       ],
+      customFolders: [],
       targets: [
         { id: 'demo-target-apps', site: 'DR', folder: '/DR/Replicas', cluster: 'DR-CLUSTER', datastore: 'DR-VOL01' },
         { id: 'demo-target-repo', site: 'DR', folder: 'DR-REPO-01', cluster: 'DR-CLUSTER', datastore: 'DR-VOL02' },

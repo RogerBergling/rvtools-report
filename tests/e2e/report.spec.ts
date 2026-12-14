@@ -99,3 +99,23 @@ test('translates the shipped report title and subtitle when Swedish is selected'
     'Infrastrukturutvärdering och driftöversikt',
   );
 });
+
+test('shows replicated VM folders and allows adding custom source folders', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .getByRole('complementary')
+    .getByRole('button', { name: 'Load synthetic demo' })
+    .click();
+  await page.getByRole('button', { name: 'Veeam' }).first().click();
+  await expect(page.locator('.source-card').filter({ hasText: '/DR/Replicas' })).toHaveCount(1);
+  await page.getByLabel('Add folder').fill('/PROD/Manual folder');
+  await page.getByRole('button', { name: 'Add folder' }).click();
+  await expect(
+    page.locator('.source-card').filter({ hasText: '/PROD/Manual folder' }),
+  ).toHaveCount(1);
+  await page.waitForTimeout(900);
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(
+    page.locator('.source-card').filter({ hasText: '/PROD/Manual folder' }),
+  ).toHaveCount(1);
+});

@@ -49,8 +49,10 @@ Synthetic demo environment; no customer data is shown.
   jobs can be documented with source/destination sites, folders, clusters, datastores or
   repositories, schedule, retention, RPO, last result and restore verification. A visual
   **folder/tag replication map** lets you drag source folders or VM tags onto destination
-  folders to create jobs, or select a source and click “Map here”. VM tags can be added
-  manually when the RVTools export does not include them. Coverage is calculated against
+  folders to create jobs, or select a source and click “Map here”. Source folders can be
+  added manually when a folder exists in vCenter but is missing from RVTools (for example
+  a replicated-VM folder), and VM tags can be added manually when the export does not
+  include them. Coverage is calculated against
   the filtered VM inventory; replica target VMs (`*_replica`) and templates are excluded
   from the coverage denominator.
 - **Accepts screenshots with notes.** Attach PNG, JPEG or WebP evidence to a section,

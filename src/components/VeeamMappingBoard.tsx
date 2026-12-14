@@ -1,7 +1,7 @@
 import { useMemo, useState, type DragEvent } from 'react';
 import type { Language, RvVm, VeeamJob, VeeamTarget } from '../domain/types';
 import { newVeeamJob } from '../domain/defaults';
-import { isReplicaName, scopeDataset } from '../domain/metrics';
+import { scopeDataset } from '../domain/metrics';
 import { newId } from '../lib/ids';
 import { t } from '../lib/i18n';
 import { useWorkspace } from '../store/workspace';
@@ -14,6 +14,7 @@ interface FolderSummary {
   folder: string;
   count: number;
   sample: string[];
+  custom?: boolean;
 }
 
 interface TagSummary {
@@ -21,7 +22,10 @@ interface TagSummary {
   count: number;
 }
 
-function collectFolders(vms: RvVm[]): { folders: FolderSummary[]; unassigned: number } {
+function collectFolders(
+  vms: RvVm[],
+  customFolders: string[],
+): { folders: FolderSummary[]; unassigned: number } {
   const map = new Map<string, RvVm[]>();
   let unassigned = 0;
   for (const vm of vms) {
@@ -34,13 +38,29 @@ function collectFolders(vms: RvVm[]): { folders: FolderSummary[]; unassigned: nu
     list.push(vm);
     map.set(folder, list);
   }
-  const folders = [...map.entries()]
-    .map(([folder, list]) => ({
+  const folders: FolderSummary[] = [...map.entries()].map(([folder, list]) => ({
+    folder,
+    count: list.length,
+    sample: list.slice(0, 3).map((vm) => vm.name),
+  }));
+  const seen = new Set(folders.map((item) => item.folder.toLowerCase()));
+  for (const raw of customFolders) {
+    const folder = raw.trim();
+    if (!folder || seen.has(folder.toLowerCase())) continue;
+    seen.add(folder.toLowerCase());
+    const prefix = `${folder.replace(/\/+$/, '')}/`.toLowerCase();
+    const matches = vms.filter((vm) => {
+      const vmFolder = vm.folder.trim().toLowerCase();
+      return vmFolder === folder.toLowerCase() || vmFolder.startsWith(prefix);
+    });
+    folders.push({
       folder,
-      count: list.length,
-      sample: list.slice(0, 3).map((vm) => vm.name),
-    }))
-    .sort((a, b) => a.folder.localeCompare(b.folder, undefined, { numeric: true }));
+      count: matches.length,
+      sample: matches.slice(0, 3).map((vm) => vm.name),
+      custom: true,
+    });
+  }
+  folders.sort((a, b) => a.folder.localeCompare(b.folder, undefined, { numeric: true }));
   return { folders, unassigned };
 }
 
@@ -132,20 +152,18 @@ export function VeeamMappingBoard() {
   const [dragOver, setDragOver] = useState<string | null>(null);
   const [newTarget, setNewTarget] = useState({ site: '', folder: '', cluster: '', datastore: '' });
   const [tagSearch, setTagSearch] = useState('');
+  const [newFolder, setNewFolder] = useState('');
 
   const scoped = useMemo(
     () => (dataset ? scopeDataset(dataset, settings.filters) : null),
     [dataset, settings.filters],
   );
-  const eligibleVms = useMemo(
-    () => (scoped?.vms ?? []).filter((vm) => !vm.template && !isReplicaName(vm.name)),
-    [scoped],
-  );
+  const vmsInScope = scoped?.vms ?? [];
   const { folders, unassigned } = useMemo(
-    () => collectFolders(eligibleVms),
-    [eligibleVms],
+    () => collectFolders(vmsInScope, veeam.customFolders ?? []),
+    [veeam.customFolders, vmsInScope],
   );
-  const tags = useMemo(() => collectTags(eligibleVms), [eligibleVms]);
+  const tags = useMemo(() => collectTags(vmsInScope), [vmsInScope]);
 
   const targets = useMemo(() => {
     const list: Array<VeeamTarget & { derived?: boolean }> = [...veeam.targets];
@@ -227,6 +245,25 @@ export function VeeamMappingBoard() {
     showToast(t(language, 'veeam.board.jobCreated'), 'success');
   }
 
+  function addFolder() {
+    const folder = newFolder.trim();
+    if (!folder) {
+      showToast(t(language, 'veeam.board.missingFolder'), 'warning');
+      return;
+    }
+    const exists = folders.some((item) => item.folder.toLowerCase() === folder.toLowerCase());
+    if (!exists) {
+      updateVeeam({ customFolders: [...(veeam.customFolders ?? []), folder] });
+    }
+    setNewFolder('');
+  }
+
+  function removeFolder(folder: string) {
+    updateVeeam({
+      customFolders: (veeam.customFolders ?? []).filter((item) => item !== folder),
+    });
+  }
+
   function addTarget() {
     if (!newTarget.folder.trim()) {
       showToast(t(language, 'veeam.board.missingDestination'), 'warning');
@@ -271,34 +308,58 @@ export function VeeamMappingBoard() {
     }
   }
 
-  const filteredVms = eligibleVms.filter((vm) =>
+  const filteredVms = vmsInScope.filter((vm) =>
     `${vm.name} ${vm.cluster} ${(vm.tags ?? []).join(' ')}`
       .toLowerCase()
       .includes(tagSearch.toLowerCase()),
   );
 
-  const sourceCard = (source: SourceRef, label: string, detail: string) => {
+  const sourceCard = (
+    source: SourceRef,
+    label: string,
+    detail: string,
+    onRemove?: () => void,
+  ) => {
     const isSelected =
       selected?.kind === source.kind && selected.value === source.value;
     return (
-      <button
-        type="button"
+      <div
         key={`${source.kind}-${source.value}`}
         className={`source-card${isSelected ? ' selected' : ''}`}
         draggable
         onDragStart={(event) => startDrag(event, source)}
-        onClick={() => setSelected(isSelected ? null : source)}
-        aria-pressed={isSelected}
       >
-        <span className={`source-kind ${source.kind}`}>
-          <Icon name={source.kind === 'folder' ? 'folder' : 'tag'} size={14} />
-        </span>
-        <span className="source-text">
-          <strong>{label}</strong>
-          <small>{detail}</small>
-        </span>
-        {isSelected ? <span className="chip active">{t(language, 'veeam.board.selected')}</span> : null}
-      </button>
+        <button
+          type="button"
+          className="source-card-main"
+          onClick={() => setSelected(isSelected ? null : source)}
+          aria-pressed={isSelected}
+        >
+          <span className={`source-kind ${source.kind}`}>
+            <Icon name={source.kind === 'folder' ? 'folder' : 'tag'} size={14} />
+          </span>
+          <span className="source-text">
+            <strong>{label}</strong>
+            <small>{detail}</small>
+          </span>
+          {isSelected ? (
+            <span className="chip active">{t(language, 'veeam.board.selected')}</span>
+          ) : null}
+        </button>
+        {onRemove ? (
+          <button
+            type="button"
+            className="source-card-remove"
+            aria-label={`${t(language, 'veeam.board.removeFolder')} ${label}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onRemove();
+            }}
+          >
+            <Icon name="trash" size={13} />
+          </button>
+        ) : null}
+      </div>
     );
   };
 
@@ -336,11 +397,29 @@ export function VeeamMappingBoard() {
                     sourceCard(
                       { kind: 'folder', value: item.folder },
                       item.folder,
-                      t(language, 'veeam.board.folderVms', { count: item.count }),
+                      `${t(language, 'veeam.board.folderVms', { count: item.count })}${
+                        item.custom ? ` · ${t(language, 'veeam.board.manualFolder')}` : ''
+                      }`,
+                      item.custom ? () => removeFolder(item.folder) : undefined,
                     ),
                   )}
                 </div>
               )}
+              <div className="folder-add">
+                <input
+                  className="input"
+                  value={newFolder}
+                  placeholder={t(language, 'veeam.board.sourceFolderPlaceholder')}
+                  aria-label={t(language, 'veeam.board.addSourceFolder')}
+                  onChange={(event) => setNewFolder(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') addFolder();
+                  }}
+                />
+                <button type="button" className="btn small" onClick={addFolder}>
+                  <Icon name="plus" size={13} /> {t(language, 'veeam.board.addSourceFolder')}
+                </button>
+              </div>
               {unassigned > 0 ? (
                 <p className="field-hint">
                   {t(language, 'veeam.unassignedVms', { count: unassigned })}

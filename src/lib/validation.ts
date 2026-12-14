@@ -446,6 +446,7 @@ export const workspaceSchema: z.ZodType<WorkspaceSnapshot> = z.object({
       )
       .max(1_000)
       .default([]),
+    customFolders: z.array(z.string().max(2_000)).max(1_000).default([]),
   }),
   attachments: z.array(attachmentSchema).max(5_000),
 }) as z.ZodType<WorkspaceSnapshot>;

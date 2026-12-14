@@ -2016,11 +2016,52 @@ table.data-table {
   color: var(--text-soft);
   cursor: grab;
   display: flex;
-  gap: 0.5rem;
-  padding: 0.42rem 0.5rem;
-  text-align: left;
   transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
   width: 100%;
+}
+
+.source-card-main {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: inherit;
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.42rem 0.5rem;
+  text-align: left;
+}
+
+.source-card-remove {
+  background: transparent;
+  border: 0;
+  color: var(--danger);
+  cursor: pointer;
+  flex: 0 0 auto;
+  padding: 0.35rem 0.45rem;
+}
+
+.source-card-remove:hover {
+  color: #fca5a5;
+}
+
+.folder-add {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.folder-add .input {
+  flex: 1;
+  font-size: 0.72rem;
+  min-height: 32px;
+  padding: 0.25rem 0.4rem;
+}
+
+.folder-add .btn {
+  flex: 0 0 auto;
 }
 
 .source-card:hover {
