@@ -84,6 +84,12 @@ export interface ReportSubheading {
   text: string;
 }
 
+export interface ReportCode {
+  type: 'code';
+  language: string;
+  code: string;
+}
+
 export interface ReportPageBreak {
   type: 'pageBreak';
 }
@@ -96,6 +102,7 @@ export type ReportBlock =
   | ReportTable
   | ReportImages
   | ReportDiagram
+  | ReportCode
   | ReportSubheading
   | ReportPageBreak;
 

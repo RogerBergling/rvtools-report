@@ -28,6 +28,8 @@ import type { ReportAssets } from '../report/assets';
 import type { ReportBlock, ReportDocument } from '../report/types';
 import { t } from '../lib/i18n';
 import { formatDate, sanitizeFilename } from '../lib/format';
+import { wrapCodeLines } from '../report/code';
+import { runbookLanguageLabel } from '../domain/runbooks';
 import { dataUrlToUint8Array } from '../lib/download';
 
 const PAGE_WIDTH = 11906;
@@ -549,6 +551,43 @@ function blocksToDocx(
       case 'subheading':
         children.push(heading(block.text, 2, false, accent));
         break;
+      case 'code': {
+        const codeLines = wrapCodeLines(block.code, 112);
+        children.push(
+          new Paragraph({
+            spacing: { before: 40, after: 20 },
+            children: [
+              new TextRun({
+                text: runbookLanguageLabel(block.language).toUpperCase(),
+                bold: true,
+                size: 13,
+                color: COLORS.muted,
+                font: 'Calibri',
+              }),
+            ],
+          }),
+        );
+        for (const line of codeLines) {
+          const display = line.replace(/^ +/, (spaces) => '\u00A0'.repeat(spaces.length)) || ' ';
+          children.push(
+            new Paragraph({
+              shading: { type: ShadingType.CLEAR, color: 'auto', fill: COLORS.soft },
+              spacing: { after: 0, line: 200 },
+              indent: { left: 100, right: 100 },
+              children: [
+                new TextRun({
+                  text: display,
+                  font: 'Consolas',
+                  size: 15,
+                  color: COLORS.body,
+                }),
+              ],
+            }),
+          );
+        }
+        children.push(new Paragraph({ spacing: { after: 140 }, children: [] }));
+        break;
+      }
       case 'pageBreak':
         children.push(new Paragraph({ pageBreakBefore: true, children: [] }));
         break;

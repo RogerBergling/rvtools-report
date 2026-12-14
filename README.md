@@ -33,8 +33,8 @@ Synthetic demo environment; no customer data is shown.
   limits.
 - **Builds a sectioned customer report.** Cover, document control, executive summary,
   environment, clusters, hosts, storage, networking, VM inventory, snapshots, VMware
-  Tools, health findings, Veeam, licensing, diagrams and appendix. Every section can be
-  switched off.
+  Tools, health findings, Veeam, runbooks/scripts, licensing, diagrams and appendix. Every
+  section can be switched off.
 - **Lets you choose the data.** Filter by datacenter, cluster, power state, replica or
   template, exclude VM-name patterns, select VM table columns, hide IPs or serial numbers,
   and choose whether host detail pages are written.
@@ -44,6 +44,12 @@ Synthetic demo environment; no customer data is shown.
   values while preserving any custom customer text.
 - **Adds human context.** Rich notes and custom configuration fields for every cluster
   and host, plus section-level observations. Notes flow into the matching report section.
+- **Runbooks and scripts.** A dedicated **Runbooks** step provides large code editors for
+  long PowerShell, Bash, HAProxy, YAML, JSON, INI/CFG or plain-text blocks. Titles,
+  descriptions and ordering are editable, blocks can be excluded, and the report renders
+  them as full-width code blocks with preserved formatting and clean line wrapping in
+  HTML, print/PDF and Word. The same block format can hold an HAProxy configuration until
+  a dedicated HAProxy parser module is added.
 - **Documents Veeam manually.** RVTools does not export Veeam configuration, so the app
   provides a first-class job editor for **replication** and **backup copy** jobs. Multiple
   jobs can be documented with source/destination sites, folders, clusters, datastores or
@@ -154,9 +160,11 @@ generated reports or config archives.
    narrative, logo, accent colour and diagrams.
 3. **Infrastructure** — add technical notes, configuration details and screenshots to
    clusters and hosts; add section-level observations.
-4. **Veeam** — document replication and backup copy jobs, their schedules, RPO, retention,
+4. **Runbooks** — paste long commands, scripts and configuration blocks (PowerShell,
+   Bash, HAProxy, YAML, JSON, INI/CFG). They render as full-width code in the report.
+5. **Veeam** — document replication and backup copy jobs, their schedules, RPO, retention,
    last result and restore verification.
-5. **Preview & export** — review the rendered report and export PDF, Word, print or
+6. **Preview & export** — review the rendered report and export PDF, Word, print or
    diagrams. Export a config archive before switching devices.
 
 ### RVTools data used
@@ -244,7 +252,7 @@ src/
   hooks/             local image object-URL loading
   import/            RVTools XLSX normaliser
   lib/               formatting, i18n, IndexedDB, validation, config archives
-  pages/             Import, Report setup, Infrastructure, Veeam, Preview
+  pages/             Import, Report setup, Infrastructure, Runbooks, Veeam, Preview
   report/            report document builder, preview and print styling
   store/             Zustand workspace and UI stores, autosave
   vendor/sheetjs/    vendored SheetJS Community Edition 0.20.3 + license

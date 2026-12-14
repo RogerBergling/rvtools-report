@@ -8,6 +8,7 @@ import { ToastStack } from './components/Toast';
 import { ImportPage } from './pages/ImportPage';
 import { SetupPage } from './pages/SetupPage';
 import { InfrastructurePage } from './pages/InfrastructurePage';
+import { RunbooksPage } from './pages/RunbooksPage';
 import { VeeamPage } from './pages/VeeamPage';
 import { PreviewPage } from './pages/PreviewPage';
 
@@ -77,6 +78,7 @@ function App() {
       import: t(language, 'nav.import'),
       setup: t(language, 'nav.setup'),
       infrastructure: t(language, 'nav.infrastructure'),
+      runbooks: t(language, 'nav.runbooks'),
       veeam: t(language, 'nav.veeam'),
       preview: t(language, 'nav.preview'),
     };
@@ -106,6 +108,7 @@ function App() {
         {page === 'import' ? <ImportPage /> : null}
         {page === 'setup' ? <SetupPage /> : null}
         {page === 'infrastructure' ? <InfrastructurePage /> : null}
+        {page === 'runbooks' ? <RunbooksPage /> : null}
         {page === 'veeam' ? <VeeamPage /> : null}
         {page === 'preview' ? <PreviewPage /> : null}
       </main>

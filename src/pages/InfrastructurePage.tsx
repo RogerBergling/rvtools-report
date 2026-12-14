@@ -23,6 +23,7 @@ const NOTE_SECTIONS: ReportSectionId[] = [
   'tools',
   'health',
   'veeam',
+  'runbooks',
   'licensing',
   'diagrams',
   'appendix',

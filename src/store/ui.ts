@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { ThemeMode } from '../domain/types';
 import { newId } from '../lib/ids';
 
-export type AppPage = 'import' | 'setup' | 'infrastructure' | 'veeam' | 'preview';
+export type AppPage = 'import' | 'setup' | 'infrastructure' | 'runbooks' | 'veeam' | 'preview';
 export type SetupTab = 'basics' | 'sections' | 'narrative' | 'branding' | 'media';
 export type InfraTab = 'clusters' | 'hosts' | 'sections' | 'data';
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
@@ -18,6 +18,7 @@ const PAGE_HASH: Record<string, AppPage> = {
   import: 'import',
   setup: 'setup',
   infrastructure: 'infrastructure',
+  runbooks: 'runbooks',
   veeam: 'veeam',
   preview: 'preview',
 };

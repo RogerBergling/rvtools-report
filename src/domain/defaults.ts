@@ -214,6 +214,7 @@ export function defaultSnapshot(): WorkspaceSnapshot {
     hostNotes: {},
     sectionNotes: {},
     veeam: defaultVeeam(),
+    runbooks: [],
     attachments: [],
   };
 }

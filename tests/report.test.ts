@@ -228,6 +228,33 @@ describe('report document', () => {
     expect(veeamSvg).toContain('refererade');
   });
 
+  it('renders runbook code blocks in HTML-compatible report blocks and Word', async () => {
+    const document = buildReportDocument({ snapshot: workspace })!;
+    const runbookSection = document.sections.find((section) => section.id === 'runbooks');
+    expect(runbookSection).toBeDefined();
+    const codeBlock = runbookSection?.blocks.find((block) => block.type === 'code');
+    expect(codeBlock?.type).toBe('code');
+    if (codeBlock?.type === 'code') {
+      expect(codeBlock.code).toContain('Get-VMHost');
+      expect(codeBlock.language).toBe('powershell');
+    }
+    const blob = await buildDocxBlob(document, { images: new Map(), diagrams: new Map() });
+    const zip = await JSZip.loadAsync(blob);
+    const xml = await zip.file('word/document.xml')!.async('string');
+    expect(xml).toContain('Get-VMHost');
+    expect(xml).toContain('POWERSHELL');
+  });
+
+  it('omits the runbooks section when nothing is included', () => {
+    const document = buildReportDocument({
+      snapshot: {
+        ...workspace,
+        runbooks: workspace.runbooks.map((entry) => ({ ...entry, include: false })),
+      },
+    })!;
+    expect(document.sections.some((section) => section.id === 'runbooks')).toBe(false);
+  });
+
   it('builds a clean draw.io XML file that parses', () => {
     const coverage = veeamCoverage(workspace.dataset!, workspace.veeam.jobs);
     const diagrams = buildDiagramSet(

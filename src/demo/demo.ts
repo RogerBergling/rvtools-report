@@ -639,6 +639,26 @@ export function createDemoWorkspace(): WorkspaceSnapshot {
         { id: 'demo-target-repo', site: 'DR', folder: 'DR-REPO-01', cluster: 'DR-CLUSTER', datastore: 'DR-VOL02' },
       ],
     },
+    runbooks: [
+      {
+        id: 'demo-runbook-1',
+        include: true,
+        title: 'Example: verify ESXi NTP and SSH state',
+        language: 'powershell',
+        description:
+          'Synthetic example showing how longer commands can be documented with full formatting.',
+        code: `# Connect to the demo vCenter
+$cred = Get-Credential
+Connect-VIServer -Server "vcenter.lab.example" -Credential $cred
+
+# Show NTP and SSH status on every host
+Get-VMHost | ForEach-Object {
+    $hostServices = Get-VMHostService -VMHost $_
+    $hostServices | Where-Object { $_.Key -in @('ntpd', 'TSM-SSH') } |
+        Select-Object VMHost, Key, Policy, Running
+}`,
+      },
+    ],
     attachments: [],
   };
 }

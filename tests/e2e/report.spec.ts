@@ -119,3 +119,28 @@ test('shows replicated VM folders and allows adding custom source folders', asyn
     page.locator('.source-card').filter({ hasText: '/PROD/Manual folder' }),
   ).toHaveCount(1);
 });
+
+test('long scripts render as full-width code blocks in the report', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .getByRole('complementary')
+    .getByRole('button', { name: 'Load synthetic demo' })
+    .click();
+  await page.getByRole('button', { name: 'Runbooks' }).first().click();
+  await expect(
+    page.getByRole('heading', { name: 'Long commands, scripts and config blocks' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Add script block' }).click();
+  const card = page.locator('.runbook-card').last();
+  await card.getByLabel('Title').fill('ESXi hardening script');
+  await card.getByLabel('Language / format').selectOption('powershell');
+  await card.getByLabel('Introduction / description').fill('Applied during the maintenance window.');
+  const script = `$cred = Get-Credential\nConnect-VIServer -Server "vcenter.example" -Credential $cred\nGet-VMHost | ForEach-Object {\n    Get-VMHostService -VMHost $_\n}`;
+  await card.locator('textarea.code-editor').fill(script);
+  await page.getByRole('button', { name: /Preview & export/ }).first().click();
+  const section = page.locator('.report-section-runbooks');
+  await expect(section).toContainText('ESXi hardening script');
+  await expect(section).toContainText('Applied during the maintenance window.');
+  await expect(section.locator('.report-code pre').last()).toContainText('Get-VMHostService -VMHost $_');
+  await expect(section.locator('.report-code-head').last()).toContainText('PowerShell');
+});

@@ -18,6 +18,7 @@ export type ReportSectionId =
   | 'tools'
   | 'health'
   | 'veeam'
+  | 'runbooks'
   | 'licensing'
   | 'diagrams'
   | 'appendix';
@@ -36,6 +37,7 @@ export const REPORT_SECTION_ORDER: ReportSectionId[] = [
   'tools',
   'health',
   'veeam',
+  'runbooks',
   'licensing',
   'diagrams',
   'appendix',
@@ -445,6 +447,25 @@ export interface VeeamConfig {
   customFolders: string[];
 }
 
+export type RunbookLanguage =
+  | 'powershell'
+  | 'bash'
+  | 'text'
+  | 'yaml'
+  | 'json'
+  | 'ini'
+  | 'haproxy'
+  | 'other';
+
+export interface RunbookEntry {
+  id: string;
+  include: boolean;
+  title: string;
+  language: RunbookLanguage;
+  description: string;
+  code: string;
+}
+
 export interface AttachmentMeta {
   id: string;
   kind: 'screenshot' | 'logo';
@@ -471,6 +492,7 @@ export interface WorkspaceSnapshot {
   hostNotes: Record<string, EntityNote>;
   sectionNotes: Partial<Record<ReportSectionId, string>>;
   veeam: VeeamConfig;
+  runbooks: RunbookEntry[];
   attachments: AttachmentMeta[];
 }
 

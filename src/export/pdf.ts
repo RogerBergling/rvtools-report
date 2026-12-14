@@ -2,6 +2,8 @@ import type { ReportAssets, ImageAsset } from '../report/assets';
 import type { ReportBlock, ReportDocument } from '../report/types';
 import { t } from '../lib/i18n';
 import { formatDate, sanitizeFilename } from '../lib/format';
+import { wrapCodeLines } from '../report/code';
+import { runbookLanguageLabel } from '../domain/runbooks';
 
 const CONTENT_WIDTH = 523;
 
@@ -240,6 +242,29 @@ function blocksToPdf(blocks: ReportBlock[], assets: ReportAssets): PdfNode[] {
           margin: [0, 11, 0, 4],
         });
         break;
+      case 'code': {
+        const codeLines = wrapCodeLines(block.code, 118);
+        nodes.push({
+          text: runbookLanguageLabel(block.language),
+          fontSize: 6.5,
+          bold: true,
+          color: '#64748b',
+          margin: [6, 6, 6, 2],
+        });
+        codeLines.forEach((line, index) => {
+          nodes.push({
+            text: line || ' ',
+            fontSize: 6.9,
+            color: '#334155',
+            background: '#f8fafc',
+            preserveLeadingSpaces: true,
+            lineHeight: 1.2,
+            margin: [6, 0, 6, index === codeLines.length - 1 ? 6 : 0],
+          });
+        });
+        nodes.push({ text: '', margin: [0, 4, 0, 0] });
+        break;
+      }
       case 'pageBreak':
         nodes.push({ text: '', pageBreak: 'before' });
         break;

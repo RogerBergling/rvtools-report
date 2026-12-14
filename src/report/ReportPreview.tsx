@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Language } from '../domain/types';
 import { diagramToSvg } from '../diagrams';
+import { runbookLanguageLabel } from '../domain/runbooks';
 import { formatDate } from '../lib/format';
 import { t } from '../lib/i18n';
 import type { ReportBlock, ReportDocument, ReportSection } from './types';
@@ -166,6 +167,17 @@ function Blocks({ blocks, images }: { blocks: ReportBlock[]; images: Map<string,
               <h3 className="report-subheading" key={key}>
                 {block.text}
               </h3>
+            );
+          case 'code':
+            return (
+              <figure className="report-code" key={key}>
+                <div className="report-code-head">
+                  <span>{runbookLanguageLabel(block.language)}</span>
+                </div>
+                <pre>
+                  <code>{block.code}</code>
+                </pre>
+              </figure>
             );
           case 'pageBreak':
             return <div className="report-page-break" key={key} aria-hidden="true" />;

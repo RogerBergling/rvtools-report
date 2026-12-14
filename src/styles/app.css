@@ -2242,3 +2242,57 @@ table.data-table {
     grid-template-columns: 1fr;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Runbooks and scripts
+   -------------------------------------------------------------------------- */
+
+.runbook-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.runbook-card + .runbook-card {
+  margin-top: 0.9rem;
+}
+
+.runbook-head {
+  align-items: center;
+  background: linear-gradient(180deg, var(--panel-2), transparent);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  justify-content: space-between;
+  padding: 0.75rem 0.9rem;
+}
+
+.runbook-title-input {
+  font-size: 0.9rem;
+  font-weight: 600;
+  max-width: 560px;
+}
+
+.runbook-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.9rem;
+}
+
+.code-editor {
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  min-height: 360px;
+  overflow: auto;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.runbook-card .textarea {
+  resize: vertical;
+}

@@ -38,6 +38,7 @@ export function PreviewPage() {
   const hostNotes = useWorkspace((state) => state.hostNotes);
   const sectionNotes = useWorkspace((state) => state.sectionNotes);
   const veeam = useWorkspace((state) => state.veeam);
+  const runbooks = useWorkspace((state) => state.runbooks);
   const attachments = useWorkspace((state) => state.attachments);
   const lastSavedAt = useWorkspace((state) => state.lastSavedAt);
   const setPage = useUi((state) => state.setPage);
@@ -57,9 +58,10 @@ export function PreviewPage() {
       hostNotes,
       sectionNotes,
       veeam,
+      runbooks,
       attachments,
     }),
-    [attachments, clusterNotes, dataset, hostNotes, lastSavedAt, sectionNotes, settings, veeam],
+    [attachments, clusterNotes, dataset, hostNotes, lastSavedAt, runbooks, sectionNotes, settings, veeam],
   );
 
   const report = useMemo(() => buildReportDocument({ snapshot }), [snapshot]);

@@ -405,6 +405,15 @@ const veeamJobSchema = z.object({
   notes: str,
 });
 
+const runbookSchema = z.object({
+  id: z.string().max(120),
+  include: z.boolean(),
+  title: z.string().max(1_000),
+  language: z.enum(['powershell', 'bash', 'text', 'yaml', 'json', 'ini', 'haproxy', 'other']),
+  description: z.string().max(20_000),
+  code: z.string().max(2_000_000),
+});
+
 const attachmentSchema = z.object({
   id: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/),
   kind: z.enum(['screenshot', 'logo']),
@@ -448,6 +457,7 @@ export const workspaceSchema: z.ZodType<WorkspaceSnapshot> = z.object({
       .default([]),
     customFolders: z.array(z.string().max(2_000)).max(1_000).default([]),
   }),
+  runbooks: z.array(runbookSchema).max(1_000).default([]),
   attachments: z.array(attachmentSchema).max(5_000),
 }) as z.ZodType<WorkspaceSnapshot>;
 

@@ -5,6 +5,7 @@ import type {
   EntityNote,
   ReportSectionId,
   ReportSettings,
+  RunbookEntry,
   ScopeFilters,
   VeeamConfig,
   VeeamJob,
@@ -27,6 +28,7 @@ export interface WorkspaceStore {
   hostNotes: Record<string, EntityNote>;
   sectionNotes: Partial<Record<ReportSectionId, string>>;
   veeam: VeeamConfig;
+  runbooks: RunbookEntry[];
   attachments: AttachmentMeta[];
   hydrated: boolean;
   lastSavedAt: string | null;
@@ -49,6 +51,10 @@ export interface WorkspaceStore {
   setVmTags: (vmName: string, tags: string[]) => void;
   removeVeeamJob: (id: string) => void;
   moveVeeamJob: (id: string, direction: -1 | 1) => void;
+  addRunbook: (entry: RunbookEntry) => void;
+  updateRunbook: (id: string, patch: Partial<RunbookEntry>) => void;
+  removeRunbook: (id: string) => void;
+  moveRunbook: (id: string, direction: -1 | 1) => void;
   addAttachment: (attachment: AttachmentMeta) => void;
   updateAttachment: (id: string, patch: Partial<AttachmentMeta>) => void;
   removeAttachment: (id: string) => void;
@@ -83,6 +89,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
   hostNotes: {},
   sectionNotes: {},
   veeam: defaultVeeam(),
+  runbooks: [],
   attachments: [],
   hydrated: false,
   lastSavedAt: null,
@@ -95,6 +102,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
       hostNotes: snapshot.hostNotes,
       sectionNotes: snapshot.sectionNotes,
       veeam: snapshot.veeam,
+      runbooks: snapshot.runbooks,
       attachments: snapshot.attachments,
       lastSavedAt: snapshot.savedAt,
     }),
@@ -219,6 +227,24 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
       [jobs[index], jobs[target]] = [jobs[target], jobs[index]];
       return { veeam: { ...state.veeam, jobs } };
     }),
+  addRunbook: (entry) => set((state) => ({ runbooks: [...state.runbooks, entry] })),
+  updateRunbook: (id, patch) =>
+    set((state) => ({
+      runbooks: state.runbooks.map((entry) =>
+        entry.id === id ? { ...entry, ...patch } : entry,
+      ),
+    })),
+  removeRunbook: (id) =>
+    set((state) => ({ runbooks: state.runbooks.filter((entry) => entry.id !== id) })),
+  moveRunbook: (id, direction) =>
+    set((state) => {
+      const list = [...state.runbooks];
+      const index = list.findIndex((entry) => entry.id === id);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= list.length) return state;
+      [list[index], list[target]] = [list[target], list[index]];
+      return { runbooks: list };
+    }),
   addAttachment: (attachment) =>
     set((state) => {
       const attachments = state.attachments.some((item) => item.id === attachment.id)
@@ -272,6 +298,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
       hostNotes: snapshot.hostNotes,
       sectionNotes: snapshot.sectionNotes,
       veeam: snapshot.veeam,
+      runbooks: snapshot.runbooks,
       attachments: snapshot.attachments,
     }),
   resetWorkspace: () =>
@@ -282,6 +309,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => ({
       hostNotes: {},
       sectionNotes: {},
       veeam: defaultVeeam(),
+      runbooks: [],
       attachments: [],
       lastSavedAt: null,
     }),
@@ -299,6 +327,7 @@ export function selectSnapshot(state: WorkspaceStore): WorkspaceSnapshot {
     hostNotes: state.hostNotes,
     sectionNotes: state.sectionNotes,
     veeam: state.veeam,
+    runbooks: state.runbooks,
     attachments: state.attachments,
   };
 }

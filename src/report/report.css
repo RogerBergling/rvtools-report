@@ -569,3 +569,50 @@
     content: none;
   }
 }
+
+/* Code and script blocks */
+.report-code {
+  background: #f8fafc;
+  border: 1px solid var(--report-line);
+  border-radius: 8px;
+  margin: 10px 0 16px;
+  overflow: hidden;
+  break-inside: auto;
+}
+
+.report-code-head {
+  border-bottom: 1px solid var(--report-line);
+  color: var(--report-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 6.8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 5px 11px;
+  text-transform: uppercase;
+}
+
+.report-code pre {
+  font-family: ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+  font-size: 8.1pt;
+  line-height: 1.45;
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: 10px 12px;
+  tab-size: 4;
+  white-space: pre-wrap;
+  word-break: normal;
+}
+
+.report-code code {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+@media print {
+  .report-code pre {
+    font-size: 7.6pt;
+    line-height: 1.38;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

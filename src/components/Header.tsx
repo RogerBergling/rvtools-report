@@ -12,6 +12,7 @@ const NAV: Array<{ page: AppPage; label: string; hint: string; icon: string }> =
   { page: 'import', label: 'nav.import', hint: 'nav.importHint', icon: 'upload' },
   { page: 'setup', label: 'nav.setup', hint: 'nav.setupHint', icon: 'settings' },
   { page: 'infrastructure', label: 'nav.infrastructure', hint: 'nav.infrastructureHint', icon: 'server' },
+  { page: 'runbooks', label: 'nav.runbooks', hint: 'nav.runbooksHint', icon: 'code' },
   { page: 'veeam', label: 'nav.veeam', hint: 'nav.veeamHint', icon: 'veeam' },
   { page: 'preview', label: 'nav.preview', hint: 'nav.previewHint', icon: 'eye' },
 ];

@@ -16,6 +16,8 @@ describe('config archive', () => {
     expect(imported.snapshot.settings.customerName).toBe('Archive Test AB');
     expect(imported.snapshot.clusterNotes['PROD-CLUSTER'].summary).toContain('survive');
     expect(imported.images.size).toBe(0);
+    expect(imported.snapshot.runbooks).toHaveLength(1);
+    expect(imported.snapshot.runbooks[0].code).toContain('Get-VMHost');
   });
 
   it('fills defaults for older configs without tags, notes, Veeam targets or custom folders', () => {
@@ -23,12 +25,14 @@ describe('config archive', () => {
     const veeam = legacy.veeam as Record<string, unknown>;
     delete veeam.targets;
     delete veeam.customFolders;
+    delete legacy.runbooks;
     for (const job of veeam.jobs as Array<Record<string, unknown>>) delete job.sourceTags;
     const dataset = legacy.dataset as Record<string, unknown>;
     for (const vm of dataset.vms as Array<Record<string, unknown>>) delete vm.tags;
     const validated = validateWorkspaceSnapshot(legacy);
     expect(validated.snapshot.veeam.targets).toEqual([]);
     expect(validated.snapshot.veeam.customFolders).toEqual([]);
+    expect(validated.snapshot.runbooks).toEqual([]);
     expect(validated.snapshot.veeam.jobs.every((job) => Array.isArray(job.sourceTags))).toBe(true);
     expect(validated.snapshot.dataset?.vms.every((vm) => Array.isArray(vm.tags))).toBe(true);
   });

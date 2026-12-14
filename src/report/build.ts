@@ -213,7 +213,12 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
   const { snapshot } = params;
   if (!snapshot.dataset) return null;
   const dataset = snapshot.dataset;
-  const settings = localizeReportDefaults({ ...defaultSettings(), ...snapshot.settings });
+  const baseSettings = defaultSettings();
+  const settings = localizeReportDefaults({
+    ...baseSettings,
+    ...snapshot.settings,
+    sections: { ...baseSettings.sections, ...snapshot.settings.sections },
+  });
   const language = settings.language;
   const scoped = scopeDataset(dataset, settings.filters);
   const stats = environmentStats(scoped);
@@ -1052,6 +1057,35 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
     blocks.push(...sectionNoteBlock(snapshot.sectionNotes, 'veeam', language));
     addImages(blocks, screenshotBlock(attachments, (attachment) => attachment.section === 'veeam' && !attachment.entityType, language));
     sections.push(section('veeam', blocks));
+  }
+
+  if (settings.sections.runbooks) {
+    const includedRunbooks = snapshot.runbooks.filter((entry) => entry.include);
+    const blocks: ReportBlock[] = [...sectionNoteBlock(snapshot.sectionNotes, 'runbooks', language)];
+    if (includedRunbooks.length > 0) {
+      includedRunbooks.forEach((entry, index) => {
+        if (index > 0) blocks.push({ type: 'pageBreak' });
+        blocks.push({
+          type: 'subheading',
+          text: entry.title.trim() || t(language, 'runbooks.block'),
+        });
+        if (safeText(entry.description)) {
+          blocks.push({ type: 'paragraph', text: entry.description });
+        }
+        if (entry.code.trim()) {
+          blocks.push({ type: 'code', language: entry.language, code: entry.code });
+        }
+      });
+    }
+    const runbookImages = screenshotBlock(
+      attachments,
+      (attachment) => attachment.section === 'runbooks',
+      language,
+    );
+    addImages(blocks, runbookImages);
+    if (blocks.length > 0) {
+      sections.push(section('runbooks', blocks));
+    }
   }
 
   if (settings.sections.licensing) {
