@@ -83,3 +83,16 @@ target/
 *.sqlite
 *.sqlite3
 *.db
+
+# ---------------------------------------------------------------------------
+# RVTools customer exports and generated report artifacts
+# ---------------------------------------------------------------------------
+/RVTools_export_*.xlsx
+/*.xlsx
+/*.rvtconfig
+/*-report.pdf
+/*-report.docx
+/report-output/
+playwright-report/
+test-results/
+docs/screenshots/*.tmp.png
