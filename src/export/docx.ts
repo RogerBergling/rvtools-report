@@ -660,15 +660,18 @@ export async function buildDocxBlob(
 ): Promise<Blob> {
   const language = report.meta.language;
   const accent = plain(report.meta.accentColor);
-  const cover: ISectionOptions = {
-    properties: {
-      page: {
-        size: { width: PAGE_WIDTH, height: PAGE_HEIGHT },
-        margin: { top: MARGIN, right: MARGIN, bottom: MARGIN, left: MARGIN },
-      },
-    },
-    children: coverChildren(report, assets),
-  };
+  const hasCover = report.sections.some((section) => section.id === 'cover');
+  const cover: ISectionOptions | null = hasCover
+    ? {
+        properties: {
+          page: {
+            size: { width: PAGE_WIDTH, height: PAGE_HEIGHT },
+            margin: { top: MARGIN, right: MARGIN, bottom: MARGIN, left: MARGIN },
+          },
+        },
+        children: coverChildren(report, assets),
+      }
+    : null;
 
   const header = new Header({
     children: [
@@ -735,7 +738,7 @@ export async function buildDocxBlob(
 
   const main: ISectionOptions = {
     properties: {
-      type: SectionType.NEXT_PAGE,
+      ...(hasCover ? { type: SectionType.NEXT_PAGE } : {}),
       page: {
         size: { width: PAGE_WIDTH, height: PAGE_HEIGHT },
         margin: { top: 1080, right: MARGIN, bottom: 1080, left: MARGIN },
@@ -762,7 +765,7 @@ export async function buildDocxBlob(
         },
       },
     },
-    sections: [cover, main],
+    sections: cover ? [cover, main] : [main],
   });
   return Packer.toBlob(document);
 }

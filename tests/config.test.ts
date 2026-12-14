@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDemoWorkspace } from '../src/demo/demo';
 import { buildConfigArchive, importConfigFile } from '../src/lib/config';
+import { validateWorkspaceSnapshot } from '../src/lib/validation';
 
 describe('config archive', () => {
   it('round-trips a workspace without external uploads', async () => {
@@ -15,6 +16,21 @@ describe('config archive', () => {
     expect(imported.snapshot.settings.customerName).toBe('Archive Test AB');
     expect(imported.snapshot.clusterNotes['PROD-CLUSTER'].summary).toContain('survive');
     expect(imported.images.size).toBe(0);
+  });
+
+  it('fills defaults for older configs without tags, notes, Veeam targets or custom folders', () => {
+    const legacy = structuredClone(createDemoWorkspace()) as unknown as Record<string, unknown>;
+    const veeam = legacy.veeam as Record<string, unknown>;
+    delete veeam.targets;
+    delete veeam.customFolders;
+    for (const job of veeam.jobs as Array<Record<string, unknown>>) delete job.sourceTags;
+    const dataset = legacy.dataset as Record<string, unknown>;
+    for (const vm of dataset.vms as Array<Record<string, unknown>>) delete vm.tags;
+    const validated = validateWorkspaceSnapshot(legacy);
+    expect(validated.snapshot.veeam.targets).toEqual([]);
+    expect(validated.snapshot.veeam.customFolders).toEqual([]);
+    expect(validated.snapshot.veeam.jobs.every((job) => Array.isArray(job.sourceTags))).toBe(true);
+    expect(validated.snapshot.dataset?.vms.every((vm) => Array.isArray(vm.tags))).toBe(true);
   });
 
   it('rejects a malformed archive', async () => {

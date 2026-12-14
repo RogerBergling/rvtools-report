@@ -337,6 +337,14 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
       type: 'bullets',
       items: observations.map((observation) => t(language, observation.key, observation.vars)),
     });
+    if (safeText(settings.narrative.recommendations)) {
+      blocks.push({ type: 'subheading', text: t(language, 'report.recommendations') });
+      blocks.push({ type: 'paragraph', text: settings.narrative.recommendations });
+    }
+    if (safeText(settings.narrative.nextSteps)) {
+      blocks.push({ type: 'subheading', text: t(language, 'report.nextSteps') });
+      blocks.push({ type: 'paragraph', text: settings.narrative.nextSteps });
+    }
     addImages(
       blocks,
       screenshotBlock(attachments, (attachment) => attachment.section === 'executiveSummary', language),
@@ -351,11 +359,21 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
 
   if (settings.sections.environment) {
     const blocks: ReportBlock[] = [];
-    blocks.push(
-      { type: 'paragraph', text: t(language, 'report.scopeLine', {
+    blocks.push({
+      type: 'paragraph',
+      text: t(language, 'report.scopeLine', {
         datacenters: settings.filters.datacenters.length > 0 ? settings.filters.datacenters.join(', ') : t(language, 'report.scopeAll'),
         filters: filterSummary(settings.filters, language).join(', ') || t(language, 'report.filter.none'),
-      }) },
+      }),
+    });
+    if (safeText(settings.narrative.scope)) {
+      blocks.push({
+        type: 'paragraph',
+        label: t(language, 'report.scope'),
+        text: settings.narrative.scope,
+      });
+    }
+    blocks.push(
       {
         type: 'kpis',
         items: [
@@ -556,7 +574,7 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
         const configRows: string[][] = [
           [t(language, 'report.metric.vendorModel'), `${host.vendor} ${host.model}`.trim() || '—'],
           [t(language, 'report.metric.cpuModel'), host.cpuModel || '—'],
-          [t(language, 'report.table.cpu'), `${formatNumber(host.cpuCores, language)} cores`],
+          [t(language, 'report.table.cpu'), `${formatNumber(host.cpuCores, language)} ${t(language, 'report.unit.cores')}`],
           [t(language, 'report.table.memory'), formatMiB(host.memoryMiB, language)],
           [t(language, 'report.metric.esxi'), host.esxiVersion || '—'],
           [t(language, 'report.metric.serial'), settings.redaction.omitHostSerials ? '—' : host.serial || '—'],
@@ -586,6 +604,24 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
             language,
           ),
         );
+      });
+    } else {
+      scoped.hosts.forEach((host) => {
+        const note = snapshot.hostNotes[host.name];
+        if (note && !note.include) return;
+        const images = screenshotBlock(
+          attachments,
+          (attachment) =>
+            attachment.section === 'hosts' &&
+            attachment.entityType === 'host' &&
+            attachment.entityId === host.name,
+          language,
+        );
+        const notes = noteBlocks(note, language);
+        if (notes.length === 0 && !images) return;
+        blocks.push({ type: 'subheading', text: `${t(language, 'report.hostLabel')} · ${host.name}` });
+        blocks.push(...notes);
+        addImages(blocks, images);
       });
     }
     blocks.push(...sectionNoteBlock(snapshot.sectionNotes, 'hosts', language));
@@ -767,7 +803,7 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
         },
       ),
     );
-    if (settings.filters.includeAnnotations && !settings.redaction.omitAnnotations) {
+    if (settings.filters.includeAnnotations) {
       const annotated = scoped.vms.filter((vm) => safeText(vm.annotation));
       if (annotated.length > 0) {
         blocks.push({ type: 'subheading', text: t(language, 'report.table.annotation') });
@@ -1127,6 +1163,10 @@ export function buildReportDocument(params: BuildReportParams): ReportDocument |
     }
     blocks.push({ type: 'subheading', text: t(language, 'report.appendix.glossary') });
     blocks.push({ type: 'paragraph', text: t(language, 'report.appendix.glossaryBody') });
+    if (safeText(settings.narrative.closing)) {
+      blocks.push({ type: 'subheading', text: t(language, 'report.closing') });
+      blocks.push({ type: 'paragraph', text: settings.narrative.closing });
+    }
     blocks.push(...sectionNoteBlock(snapshot.sectionNotes, 'appendix', language));
     addImages(blocks, screenshotBlock(attachments, (attachment) => attachment.section === 'appendix', language));
     sections.push(section('appendix', blocks));

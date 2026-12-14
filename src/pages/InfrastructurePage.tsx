@@ -254,7 +254,17 @@ function DataBrowser() {
           <table className="data-table">
             <thead>
               <tr>
-                {['VM', 'Power', 'Cluster', 'Host', 'vCPU', 'Memory', 'Provisioned', 'IP', 'Tools'].map((header) => (
+                {[
+                  t(language, 'data.vm'),
+                  t(language, 'data.power'),
+                  t(language, 'report.table.cluster'),
+                  t(language, 'report.table.host'),
+                  t(language, 'report.table.vcpu'),
+                  t(language, 'report.table.memory'),
+                  t(language, 'report.table.provisioned'),
+                  t(language, 'report.table.ip'),
+                  t(language, 'report.table.tools'),
+                ].map((header) => (
                   <th key={header}>{header}</th>
                 ))}
               </tr>
@@ -284,7 +294,16 @@ function DataBrowser() {
           <table className="data-table">
             <thead>
               <tr>
-                {['Host', 'Cluster', 'Model', 'ESXi', 'Cores', 'Memory', 'CPU %', 'Mem %'].map((header) => (
+                {[
+                  t(language, 'report.table.host'),
+                  t(language, 'report.table.cluster'),
+                  t(language, 'report.table.model'),
+                  t(language, 'report.table.esxi'),
+                  t(language, 'report.table.cpu'),
+                  t(language, 'report.table.memory'),
+                  t(language, 'report.table.cpuPct'),
+                  t(language, 'report.table.memoryPct'),
+                ].map((header) => (
                   <th key={header}>{header}</th>
                 ))}
               </tr>
@@ -311,7 +330,15 @@ function DataBrowser() {
           <table className="data-table">
             <thead>
               <tr>
-                {['Datastore', 'Type', 'Capacity', 'Provisioned', 'Free', 'Free %', 'VMs'].map((header) => (
+                {[
+                  t(language, 'report.table.datastore'),
+                  t(language, 'report.table.type'),
+                  t(language, 'report.table.capacity'),
+                  t(language, 'report.table.provisioned'),
+                  t(language, 'report.table.free'),
+                  t(language, 'report.table.freePct'),
+                  t(language, 'report.table.vms'),
+                ].map((header) => (
                   <th key={header}>{header}</th>
                 ))}
               </tr>
@@ -339,7 +366,15 @@ function DataBrowser() {
           <table className="data-table">
             <thead>
               <tr>
-                {['Port group', 'VLAN', 'Switch', 'Hosts', 'VMs', 'MTU', 'Policy'].map((header) => (
+                {[
+                  t(language, 'report.table.portgroup'),
+                  t(language, 'report.table.vlan'),
+                  t(language, 'report.table.switch'),
+                  t(language, 'report.table.hosts'),
+                  t(language, 'report.table.vms'),
+                  t(language, 'report.table.mtu'),
+                  t(language, 'network.policy'),
+                ].map((header) => (
                   <th key={header}>{header}</th>
                 ))}
               </tr>
@@ -356,7 +391,13 @@ function DataBrowser() {
                     <td>{portGroup.vmCount}</td>
                     <td>{portGroup.mtu}</td>
                     <td>
-                      {[portGroup.promiscuous && 'Promiscuous', portGroup.macChanges && 'MAC changes', portGroup.forgedTransmits && 'Forged'].filter(Boolean).join(', ') || '—'}
+                      {[
+                        portGroup.promiscuous && t(language, 'network.promiscuous'),
+                        portGroup.macChanges && t(language, 'network.macChanges'),
+                        portGroup.forgedTransmits && t(language, 'network.forgedTransmits'),
+                      ]
+                        .filter(Boolean)
+                        .join(', ') || '—'}
                     </td>
                   </tr>
                 ))}
@@ -367,7 +408,14 @@ function DataBrowser() {
           <table className="data-table">
             <thead>
               <tr>
-                {['VM', 'Snapshot', 'Cluster', 'Size (total)', 'Created', 'State'].map((header) => (
+                {[
+                  t(language, 'data.vm'),
+                  t(language, 'report.table.snapshotName'),
+                  t(language, 'report.table.cluster'),
+                  t(language, 'report.table.sizeTotal'),
+                  t(language, 'report.table.created'),
+                  t(language, 'report.table.state'),
+                ].map((header) => (
                   <th key={header}>{header}</th>
                 ))}
               </tr>
@@ -392,7 +440,12 @@ function DataBrowser() {
           <table className="data-table">
             <thead>
               <tr>
-                {['Name', 'Category', 'Severity', 'Message'].map((header) => (
+                {[
+                  t(language, 'report.table.name'),
+                  t(language, 'report.table.category'),
+                  t(language, 'report.table.severity'),
+                  t(language, 'report.table.message'),
+                ].map((header) => (
                   <th key={header}>{header}</th>
                 ))}
               </tr>
@@ -404,7 +457,7 @@ function DataBrowser() {
                   <tr key={finding.id}>
                     <td>{finding.name}</td>
                     <td>{finding.type}</td>
-                    <td>{finding.severity}</td>
+                    <td>{t(language, `report.metric.${finding.severity}`)}</td>
                     <td style={{ whiteSpace: 'normal', minWidth: 340 }}>{finding.message}</td>
                   </tr>
                 ))}
@@ -415,7 +468,12 @@ function DataBrowser() {
           <table className="data-table">
             <thead>
               <tr>
-                {['License', 'Cost unit', 'Used / total', 'Expiration'].map((header) => (
+                {[
+                  t(language, 'report.table.license'),
+                  t(language, 'report.table.costUnit'),
+                  t(language, 'report.table.usedTotal'),
+                  t(language, 'report.table.expiration'),
+                ].map((header) => (
                   <th key={header}>{header}</th>
                 ))}
               </tr>
@@ -434,7 +492,7 @@ function DataBrowser() {
             </tbody>
           </table>
         ) : null}
-        {dataset.vms.length === 0 ? <div className="empty-state">No data</div> : null}
+        {dataset.vms.length === 0 ? <div className="empty-state">{t(language, 'report.noData')}</div> : null}
       </div>
     </div>
   );

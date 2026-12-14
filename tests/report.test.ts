@@ -130,6 +130,70 @@ describe('report document', () => {
     expect(JSON.stringify(document)).not.toContain('licenseKey');
   });
 
+  it('includes VM annotations only when the scope option is enabled', () => {
+    const annotated = {
+      ...workspace,
+      dataset: {
+        ...workspace.dataset!,
+        vms: workspace.dataset!.vms.map((vm, index) =>
+          index === 0 ? { ...vm, annotation: 'Annotation visible to customer' } : vm,
+        ),
+      },
+    };
+    const without = buildReportDocument({ snapshot: annotated })!;
+    expect(JSON.stringify(without.sections)).not.toContain('Annotation visible to customer');
+    const withAnnotations = buildReportDocument({
+      snapshot: {
+        ...annotated,
+        settings: {
+          ...annotated.settings,
+          filters: { ...annotated.settings.filters, includeAnnotations: true },
+        },
+      },
+    })!;
+    expect(JSON.stringify(withAnnotations.sections)).toContain('Annotation visible to customer');
+  });
+
+  it('renders scope, recommendations, next steps and closing narrative', () => {
+    const document = buildReportDocument({
+      snapshot: {
+        ...workspace,
+        settings: {
+          ...workspace.settings,
+          narrative: {
+            ...workspace.settings.narrative,
+            scope: 'Scope narrative text',
+            recommendations: 'Recommendation narrative text',
+            nextSteps: 'Next steps narrative text',
+            closing: 'Closing narrative text',
+          },
+        },
+      },
+    })!;
+    const visible = JSON.stringify(
+      document.sections.map((section) => ({ title: section.title, blocks: section.blocks })),
+    );
+    expect(visible).toContain('Scope narrative text');
+    expect(visible).toContain('Recommendation narrative text');
+    expect(visible).toContain('Next steps narrative text');
+    expect(visible).toContain('Closing narrative text');
+  });
+
+  it('omits the cover from Word when the cover section is disabled', async () => {
+    const settings = {
+      ...workspace.settings,
+      customerName: 'No Cover Customer AB',
+      sections: { ...workspace.settings.sections, cover: false },
+    };
+    const document = buildReportDocument({ snapshot: { ...workspace, settings } })!;
+    expect(document.sections.some((section) => section.id === 'cover')).toBe(false);
+    const blob = await buildDocxBlob(document, { images: new Map(), diagrams: new Map() });
+    const zip = await JSZip.loadAsync(blob);
+    const xml = await zip.file('word/document.xml')!.async('string');
+    expect(xml).not.toContain('No Cover Customer AB');
+    expect(xml).toContain('Executive summary');
+  });
+
   it('generates a valid Word document', async () => {
     const document = buildReportDocument({ snapshot: workspace })!;
     const blob = await buildDocxBlob(document, {
@@ -144,6 +208,24 @@ describe('report document', () => {
     expect(xml).not.toContain('SECRET-LICENSE');
     expect(xml).not.toContain('Generated with');
     expect(xml).not.toContain('About this report');
+  });
+
+  it('translates generated diagram summaries in Swedish', () => {
+    const coverage = veeamCoverage(workspace.dataset!, workspace.veeam.jobs);
+    const diagrams = buildDiagramSet(
+      workspace.dataset!,
+      { ...workspace.settings, language: 'sv' },
+      coverage,
+      workspace.veeam.jobs,
+    );
+    const svg = diagramToSvg(diagrams.environment);
+    expect(svg).toContain('Kluster');
+    expect(svg).toContain('värdar');
+    expect(svg).toContain('VM:er');
+    expect(svg).not.toContain('4 hosts');
+    const veeamSvg = diagrams.veeam ? diagramToSvg(diagrams.veeam) : '';
+    expect(veeamSvg).toContain('jobb');
+    expect(veeamSvg).toContain('refererade');
   });
 
   it('builds a clean draw.io XML file that parses', () => {

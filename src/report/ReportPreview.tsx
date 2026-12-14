@@ -24,7 +24,7 @@ function SectionHeading({
   return (
     <header className="report-section-heading">
       <div className="report-eyebrow">
-        {String(number).padStart(2, '0')} · {t(language, 'app.name')}
+        {String(number).padStart(2, '0')} · {t(language, 'report.sectionEyebrow')}
       </div>
       <h2>{section.title}</h2>
     </header>

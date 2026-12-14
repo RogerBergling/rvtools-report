@@ -83,10 +83,10 @@ export function MediaManager() {
           const message = error instanceof Error ? error.message : 'unknown';
           showToast(
             message === 'image-too-large'
-              ? 'Each image must be smaller than 20 MB.'
+              ? t(language, 'media.imageTooLargeShort')
               : message === 'unsupported-image-type'
-                ? 'Use PNG, JPEG or WebP images.'
-                : 'The image could not be processed.',
+                ? t(language, 'media.unsupported')
+                : t(language, 'media.processing'),
             'danger',
           );
         }
@@ -344,8 +344,8 @@ export function LogoUploader() {
       const attachment = await uploadImageAttachment(file, {
         section: 'branding',
         kind: 'logo',
-        caption: 'Customer logo',
-        alt: 'Customer logo',
+        caption: t(language, 'setup.branding.logo'),
+        alt: t(language, 'setup.branding.logo'),
       });
       const oldId = logoImageId;
       setLogo(attachment);
@@ -353,9 +353,9 @@ export function LogoUploader() {
         removeAttachment(oldId);
         await deleteImageBlob(oldId);
       }
-      showToast('Logo uploaded', 'success');
+      showToast(t(language, 'setup.branding.logoUploaded'), 'success');
     } catch {
-      showToast('Use a PNG, JPEG or WebP file smaller than 20 MB.', 'danger');
+      showToast(t(language, 'setup.branding.logoError'), 'danger');
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -370,7 +370,7 @@ export function LogoUploader() {
 
   return (
     <div className="field">
-      <label>Logo</label>
+      <label>{t(language, 'setup.branding.logo')}</label>
       <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
         <div
           style={{
