@@ -12,7 +12,7 @@ plus editable draw.io diagrams.
 [![GHCR](https://img.shields.io/badge/ghcr.io-rvtools--report-2496ed?logo=docker&logoColor=white)](https://github.com/RogerBergling/rvtools-report/pkgs/container/rvtools-report)
 [![Local first](https://img.shields.io/badge/local--first-no%20telemetry-2dd4bf)](https://github.com/RogerBergling/rvtools-report)
 
-<img src="docs/rvtools-report-icon.png" alt="RVTools Report icon" width="96" height="96">
+<img src="docs/rvtools-report-icon.svg" alt="RVTools Report icon" width="96" height="96">
 
 ## Screenshots
 
@@ -238,7 +238,7 @@ anywhere.
 ```bash
 npm run check       # typecheck + lint + unit tests + production build
 npm run test:e2e    # Playwright smoke test of the demo → preview → PDF flow
-npm run icons       # re-render the SVG icon to PNG sizes
+npm run icons       # copy the SVG icon to docs and re-render PNG sizes
 npm run screenshots # capture the README screenshots (dev server must be running)
 ```
 
@@ -264,7 +264,7 @@ src/
 deploy/              nginx configuration
 public/              icon, manifest, theme bootstrap
 tests/               parser, report, config, draw.io and E2E tests
-docs/                screenshots and icon
+docs/                screenshots and SVG/PNG icon
 ```
 
 ## Limitations

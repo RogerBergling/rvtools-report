@@ -1,9 +1,14 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 
 const root = resolve(import.meta.dirname, '..');
-const svg = readFileSync(resolve(root, 'public/rvtools-report.svg'));
+const svgPath = resolve(root, 'public/rvtools-report.svg');
+const svg = readFileSync(svgPath);
+const docsSvg = resolve(root, 'docs/rvtools-report-icon.svg');
+
+copyFileSync(svgPath, docsSvg);
+console.log('copied docs/rvtools-report-icon.svg (SVG source)');
 
 const outputs = [
   ['public/rvtools-report.png', 512],
