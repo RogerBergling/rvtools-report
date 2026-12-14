@@ -1,4 +1,5 @@
-import type { AttachmentMeta, ReportSectionId } from '../domain/types';
+import type { AttachmentMeta, Language, ReportSectionId } from '../domain/types';
+import { t } from './i18n';
 import { processUploadedImage } from './images';
 import { saveImageBlob } from './db';
 import { newId } from './ids';
@@ -11,6 +12,7 @@ export interface UploadContext {
   alt?: string;
   notes?: string;
   kind?: AttachmentMeta['kind'];
+  language?: Language;
 }
 
 function defaultCaption(fileName: string): string {
@@ -27,6 +29,7 @@ export async function uploadImageAttachment(
   context: UploadContext,
 ): Promise<AttachmentMeta> {
   const kind = context.kind ?? 'screenshot';
+  const fallbackCaption = t(context.language ?? 'en', 'report.screenshotCaption');
   const processed = await processUploadedImage(file, kind);
   const id = newId();
   await saveImageBlob(id, processed.blob);
@@ -36,8 +39,8 @@ export async function uploadImageAttachment(
     section: context.section,
     entityType: context.entityType,
     entityId: context.entityId,
-    caption: context.caption || defaultCaption(file.name) || 'Screenshot',
-    alt: context.alt || context.caption || defaultCaption(file.name) || 'Screenshot',
+    caption: context.caption || defaultCaption(file.name) || fallbackCaption,
+    alt: context.alt || context.caption || defaultCaption(file.name) || fallbackCaption,
     notes: context.notes ?? '',
     mime: processed.mime,
     width: processed.width,

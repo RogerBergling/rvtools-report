@@ -84,7 +84,7 @@ export function PreviewPage() {
         <EmptyState
           icon={<Icon name="eye" size={24} />}
           title={t(language, 'app.importFirst')}
-          description="Import an RVTools workbook before rendering the customer report."
+          description={t(language, 'preview.importFirstDescription')}
           action={
             <button type="button" className="btn primary" onClick={() => setPage('import')}>
               <Icon name="upload" size={16} /> {t(language, 'nav.import')}
@@ -155,7 +155,7 @@ export function PreviewPage() {
           report!.coverage,
           veeam.jobs,
         );
-        const archive = await buildDiagramArchive(diagrams, reportName);
+        const archive = await buildDiagramArchive(diagrams, reportName, settings.language);
         downloadBlob(archive.blob, archive.filename);
       },
       t(language, 'drawio.downloaded'),
@@ -206,12 +206,15 @@ export function PreviewPage() {
             <div className="row">
               <span className="status-chip">
                 <Icon name="file" size={12} />
-                {formatNumber(report.sections.length, language)} sections ·{' '}
-                {formatNumber(report.scopedDataset.vms.length, language)} VMs
+                {t(language, 'preview.toolbarMeta', {
+                  sections: formatNumber(report.sections.length, language),
+                  vms: formatNumber(report.scopedDataset.vms.length, language),
+                })}
               </span>
               <span className="status-chip">
                 <Icon name="shield" size={12} />
-                {formatPct(report.coverage.coveragePct, language)} Veeam
+                {formatPct(report.coverage.coveragePct, language)}{' '}
+                {t(language, 'report.metric.protected')}
               </span>
             </div>
             <div className="row">

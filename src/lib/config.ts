@@ -3,6 +3,7 @@ import type { AttachmentMeta, WorkspaceSnapshot } from '../domain/types';
 import { APP_SCHEMA_VERSION } from '../domain/types';
 import { APP_VERSION } from '../domain/defaults';
 import { sanitizeFilename, slugify } from './format';
+import { t } from './i18n';
 import { downloadBlob } from './download';
 import { loadImageBlob } from './db';
 import { validateWorkspaceSnapshot } from './validation';
@@ -30,6 +31,7 @@ export interface ExportConfigResult {
 export async function buildConfigArchive(
   snapshot: WorkspaceSnapshot,
 ): Promise<ExportConfigResult> {
+  const language = snapshot.settings.language;
   const zip = new JSZip();
   const imagesFolder = zip.folder('images');
   const missingImages: string[] = [];
@@ -56,7 +58,7 @@ export async function buildConfigArchive(
         exportedAt: new Date().toISOString(),
         hasDataset: Boolean(snapshot.dataset),
         attachments: snapshot.attachments.length,
-        warning: 'This archive contains sensitive infrastructure data and screenshots. Store it securely.',
+        warning: t(language, 'config.manifestWarning'),
       },
       null,
       2,
@@ -64,16 +66,7 @@ export async function buildConfigArchive(
   );
   zip.file(
     'README.txt',
-    [
-      'RVTools Report configuration archive',
-      '',
-      'This file lets you resume a report in the RVTools Report web app.',
-      'It contains the parsed RVTools inventory, report settings, notes and screenshots.',
-      'It can contain internal hostnames, IP addresses and other sensitive information.',
-      'The archive is not encrypted. Store and transfer it securely.',
-      '',
-      'Import it with "Import config" in the app. No data is uploaded by the app.',
-    ].join('\n'),
+    [t(language, 'config.readmeTitle'), '', t(language, 'config.readmeBody')].join('\n'),
   );
   for (const attachment of snapshot.attachments) {
     const blob = await loadImageBlob(attachment.id);

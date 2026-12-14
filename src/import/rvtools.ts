@@ -2,6 +2,7 @@ import JSZip from 'jszip';
 import * as XLSX from '../vendor/sheetjs/xlsx.mjs';
 import type {
   Dataset,
+  Language,
   RvCluster,
   RvDatastore,
   RvHba,
@@ -19,6 +20,7 @@ import type {
   Severity,
 } from '../domain/types';
 import { APP_SCHEMA_VERSION } from '../domain/types';
+import { t } from '../lib/i18n';
 import {
   normalizeWhitespace,
   safeDivide,
@@ -190,9 +192,11 @@ export interface ParseWorkbookOptions {
   fileSizeBytes: number;
   source: ArrayBuffer | Uint8Array;
   isDemo?: boolean;
+  language?: Language;
 }
 
 export function parseRvtoolsWorkbook(options: ParseWorkbookOptions): Dataset {
+  const language = options.language ?? 'en';
   let workbook: XLSX.WorkBook;
   try {
     workbook = XLSX.read(options.source, {
@@ -243,7 +247,7 @@ export function parseRvtoolsWorkbook(options: ParseWorkbookOptions): Dataset {
   }
 
   const warnings: string[] = [];
-  warnings.push('License keys and host assigned-license values are intentionally not imported.');
+  warnings.push(t(language, 'import.warning.licenseKeys'));
 
   const emptySheet: Sheet = { name: 'empty', headers: [], rows: [[]] };
   const metaGet = rowGetter(vMetaData ?? emptySheet);
@@ -254,7 +258,7 @@ export function parseRvtoolsWorkbook(options: ParseWorkbookOptions): Dataset {
   const rvtoolsVersion = text(metaGet(metaRow, 'RVTools version')) || 'unknown';
   const rvtoolsMajor = text(metaGet(metaRow, 'RVTools major version')) || 'unknown';
   if (rvtoolsMajor !== 'unknown' && !rvtoolsMajor.startsWith('4')) {
-    warnings.push(`This workbook reports RVTools ${rvtoolsVersion}; the parser is validated against RVTools 4.x exports.`);
+    warnings.push(t(language, 'import.warning.rvtoolsVersion', { version: rvtoolsVersion }));
   }
   const vCenterName =
     text(metaGet(metaRow, 'Server')) ||
@@ -367,8 +371,8 @@ export function parseRvtoolsWorkbook(options: ParseWorkbookOptions): Dataset {
     });
   });
 
-  if (!vHost) warnings.push('vHost sheet is missing; host inventory and host detail pages are limited.');
-  if (!vCluster) warnings.push('vCluster sheet is missing; cluster configuration is inferred from hosts.');
+  if (!vHost) warnings.push(t(language, 'import.warning.missingHost'));
+  if (!vCluster) warnings.push(t(language, 'import.warning.missingCluster'));
 
   // Snapshot and tools maps are merged into the VM inventory.
   const snapshotByName = new Map<
@@ -556,11 +560,9 @@ export function parseRvtoolsWorkbook(options: ParseWorkbookOptions): Dataset {
 
   const missingFolders = vms.filter((vm) => !vm.folder).length;
   if (missingFolders > 0 && folderByVm.size > 0) {
-    warnings.push(
-      `${missingFolders} VM(s) have no folder in vInfo; folder values from vPartition were used where available.`,
-    );
+    warnings.push(t(language, 'import.warning.missingFolders', { count: missingFolders }));
   } else if (missingFolders === vms.length && vms.length > 0) {
-    warnings.push('No VM folder values were available. Veeam folder matching will rely on VM patterns.');
+    warnings.push(t(language, 'import.warning.noFolders'));
   }
 
   for (const vm of vms) {
@@ -798,7 +800,7 @@ export function parseRvtoolsWorkbook(options: ParseWorkbookOptions): Dataset {
     .filter(([, sheet]) => !sheet)
     .map(([name]) => name as string);
   if (missingSheets.length > 0) {
-    warnings.push(`Optional sheet(s) not present: ${missingSheets.join(', ')}. Related sections will be limited.`);
+    warnings.push(t(language, 'import.warning.missingSheets', { sheets: missingSheets.join(', ') }));
   }
 
   return {
@@ -846,7 +848,7 @@ async function assertArchiveWithinLimits(buffer: ArrayBuffer): Promise<void> {
   }
 }
 
-export async function parseRvtoolsFile(file: File): Promise<Dataset> {
+export async function parseRvtoolsFile(file: File, language: Language = 'en'): Promise<Dataset> {
   if (!file.name.toLocaleLowerCase('en-GB').endsWith('.xlsx')) {
     throw new RvToolsParseError('extension', 'Only .xlsx RVTools exports are supported.');
   }
@@ -859,5 +861,6 @@ export async function parseRvtoolsFile(file: File): Promise<Dataset> {
     fileName: file.name,
     fileSizeBytes: file.size,
     source: buffer,
+    language,
   });
 }

@@ -57,24 +57,27 @@ export function MediaManager() {
     if (section === 'clusters' && dataset) {
       return dataset.clusters.map((cluster) => ({
         value: `cluster::${cluster.name}`,
-        label: `Cluster · ${cluster.name}`,
+        label: `${t(language, 'report.clusterLabel')} · ${cluster.name}`,
       }));
     }
     if (section === 'hosts' && dataset) {
       return dataset.hosts.map((host) => ({
         value: `host::${host.name}`,
-        label: `Host · ${host.name}`,
+        label: `${t(language, 'report.hostLabel')} · ${host.name}`,
       }));
     }
     if (section === 'veeam') {
-      return jobs.map((job) => ({ value: `veeamJob::${job.id}`, label: `Job · ${job.name}` }));
+      return jobs.map((job) => ({
+        value: `veeamJob::${job.id}`,
+        label: `${t(language, 'report.veeamLabel')} · ${job.name}`,
+      }));
     }
     return [];
   }, [dataset, jobs, language, section]);
 
   async function ingest(files: FileList | File[]) {
     if (!dataset) {
-      showToast('Import an RVTools workbook first.', 'warning');
+      showToast(t(language, 'app.importFirst'), 'warning');
       return;
     }
     setBusy(true);
@@ -87,6 +90,7 @@ export function MediaManager() {
             section,
             entityType: entityValue.entityType,
             entityId: entityValue.entityId,
+            language,
           });
           addAttachment(attachment);
           added += 1;
@@ -229,17 +233,17 @@ export function MediaManager() {
                 : attachment.section === 'clusters'
                 ? dataset?.clusters.map((cluster) => ({
                     value: `cluster::${cluster.name}`,
-                    label: `Cluster · ${cluster.name}`,
+                    label: `${t(language, 'report.clusterLabel')} · ${cluster.name}`,
                   })) ?? []
                 : attachment.section === 'hosts'
                   ? dataset?.hosts.map((host) => ({
                       value: `host::${host.name}`,
-                      label: `Host · ${host.name}`,
+                      label: `${t(language, 'report.hostLabel')} · ${host.name}`,
                     })) ?? []
                   : attachment.section === 'veeam'
                     ? jobs.map((job) => ({
                         value: `veeamJob::${job.id}`,
-                        label: `Job · ${job.name}`,
+                        label: `${t(language, 'report.veeamLabel')} · ${job.name}`,
                       }))
                     : [];
             return (
@@ -251,14 +255,14 @@ export function MediaManager() {
                     className="report-image-missing"
                     style={{ height: 150, display: 'grid', placeItems: 'center' }}
                   >
-                    Loading…
+                    {t(language, 'app.loading')}
                   </div>
                 )}
                 <div className="attachment-body">
                   <input
                     className="input"
                     value={attachment.caption}
-                    aria-label="Caption"
+                    aria-label={t(language, 'media.captionPlaceholder')}
                     placeholder={t(language, 'media.captionPlaceholder')}
                     onChange={(event) =>
                       updateAttachment(attachment.id, { caption: event.target.value })
@@ -267,7 +271,7 @@ export function MediaManager() {
                   <input
                     className="input"
                     value={attachment.alt}
-                    aria-label="Alternative text"
+                    aria-label={t(language, 'media.altPlaceholder')}
                     placeholder={t(language, 'media.altPlaceholder')}
                     onChange={(event) =>
                       updateAttachment(attachment.id, {
@@ -289,7 +293,7 @@ export function MediaManager() {
                   <select
                     className="select"
                     value={attachment.section}
-                    aria-label="Report section"
+                    aria-label={t(language, 'setup.media.section')}
                     onChange={(event) =>
                       updateAttachment(attachment.id, {
                         section: event.target.value as ReportSectionId,
@@ -308,7 +312,7 @@ export function MediaManager() {
                     <select
                       className="select"
                       value={entityValue(attachment)}
-                      aria-label="Attach to"
+                      aria-label={t(language, 'setup.media.entity')}
                       onChange={(event) => updateEntity(attachment, event.target.value)}
                     >
                       <option value="">{t(language, 'media.sectionOnly')}</option>
@@ -328,7 +332,7 @@ export function MediaManager() {
                       className="btn small danger"
                       onClick={() => void remove(attachment)}
                     >
-                      <Icon name="trash" size={13} /> Remove
+                      <Icon name="trash" size={13} /> {t(language, 'app.remove')}
                     </button>
                   </div>
                 </div>
@@ -362,6 +366,7 @@ export function LogoUploader() {
         kind: 'logo',
         caption: t(language, 'setup.branding.logo'),
         alt: t(language, 'setup.branding.logo'),
+        language,
       });
       const oldId = logoImageId;
       setLogo(attachment);
@@ -405,7 +410,7 @@ export function LogoUploader() {
           {logo ? (
             <img
               src={logo}
-              alt="Customer logo preview"
+              alt={t(language, 'setup.branding.logoPreview')}
               style={{ maxHeight: 60, maxWidth: 190, objectFit: 'contain' }}
             />
           ) : (

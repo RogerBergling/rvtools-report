@@ -126,6 +126,16 @@ describe('RVTools parser', () => {
     expect(dataset.warnings.join(' ')).toContain('License keys');
   });
 
+  it('localises import warnings when Swedish is requested', () => {
+    const swedish = parseRvtoolsWorkbook({
+      fileName: 'synthetic.xlsx',
+      fileSizeBytes: 1000,
+      source: buildWorkbook(),
+      language: 'sv',
+    });
+    expect(swedish.warnings.join(' ')).toContain('Licensnycklar');
+  });
+
   it('parses the RVTools export date', () => {
     expect(dataset.source.exportDate?.startsWith('2026-12-14')).toBe(true);
   });

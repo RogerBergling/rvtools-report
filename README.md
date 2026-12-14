@@ -83,8 +83,10 @@ Synthetic demo environment; no customer data is shown.
   `.rvtconfig` archive to move to another browser/device; import it to restore the parsed
   inventory, settings, notes, screenshots and Veeam jobs.
 - **Ships in English and Swedish.** The report language is selectable and translates
-  generated headings, tables and summaries. A dark "control room" UI and a light theme
-  are both available; the report itself is always clean and print-friendly.
+  the interface, generated headings, tables, summaries, diagrams, Word/PDF export labels
+  and archive readme files. The Swedish default report title is **vSphere Documentation**.
+  A dark "control room" UI and a light theme are both available; the report itself is
+  always clean and print-friendly.
 
 ## Quick start
 

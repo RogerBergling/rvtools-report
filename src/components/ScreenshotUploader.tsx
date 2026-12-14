@@ -48,6 +48,7 @@ export function ScreenshotUploader({
             section,
             entityType,
             entityId,
+            language,
           });
           addAttachment(attachment);
           added += 1;
@@ -124,7 +125,7 @@ export function ScreenshotUploader({
                 {urls.get(attachment.id) ? (
                   <img src={urls.get(attachment.id)} alt={attachment.alt} loading="lazy" />
                 ) : (
-                  <div className="report-image-missing">Loading…</div>
+                  <div className="report-image-missing">{t(language, 'app.loading')}</div>
                 )}
                 <input
                   className="input"
@@ -150,7 +151,7 @@ export function ScreenshotUploader({
                     type="button"
                     className="btn small ghost"
                     onClick={() => void remove(attachment)}
-                    aria-label={`Remove ${attachment.caption}`}
+                    aria-label={`${t(language, 'app.remove')} ${attachment.caption}`}
                   >
                     <Icon name="trash" size={12} />
                   </button>

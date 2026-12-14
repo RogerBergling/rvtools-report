@@ -89,12 +89,12 @@ test('translates the shipped report title and subtitle when Swedish is selected'
     .locator('#report-subtitle')
     .fill('Infrastructure assessment and operational review');
   await page.getByRole('button', { name: 'SV' }).click();
-  await expect(page.locator('#report-title')).toHaveValue('vSphere-miljörapport');
+  await expect(page.locator('#report-title')).toHaveValue('vSphere Documentation');
   await expect(page.locator('#report-subtitle')).toHaveValue(
     'Infrastrukturutvärdering och driftöversikt',
   );
   await page.getByRole('button', { name: /Förhandsgranska & exportera/ }).first().click();
-  await expect(page.locator('.report-cover h1')).toHaveText('vSphere-miljörapport');
+  await expect(page.locator('.report-cover h1')).toHaveText('vSphere Documentation');
   await expect(page.locator('.report-cover-subtitle')).toHaveText(
     'Infrastrukturutvärdering och driftöversikt',
   );

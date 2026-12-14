@@ -24,19 +24,19 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
   }
 
   render() {
+    const language = useWorkspace.getState().settings.language;
     if (this.state.error) {
       return (
         <div className="loading-screen">
           <div className="empty-icon">
             <span style={{ fontSize: 22 }}>!</span>
           </div>
-          <h1 style={{ fontSize: '1.3rem', margin: 0 }}>The report view could not be rendered</h1>
+          <h1 style={{ fontSize: '1.3rem', margin: 0 }}>{t(language, 'error.boundaryTitle')}</h1>
           <p className="muted" style={{ maxWidth: 560, textAlign: 'center' }}>
-            Your locally saved workspace has not been uploaded anywhere. Reload the page to try again.
-            If the problem persists, export a config from a fresh session if possible, then reset.
+            {t(language, 'error.boundaryBody')}
           </p>
           <button type="button" className="btn primary" onClick={() => window.location.reload()}>
-            Reload
+            {t(language, 'error.reload')}
           </button>
         </div>
       );
@@ -74,6 +74,7 @@ function App() {
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = language;
     const titles: Record<string, string> = {
       import: t(language, 'nav.import'),
       setup: t(language, 'nav.setup'),

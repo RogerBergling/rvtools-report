@@ -109,7 +109,7 @@ function NoteEditor({
                 type="button"
                 className="btn small ghost"
                 onClick={() => onRemoveField(field.id)}
-                aria-label="Remove field"
+                aria-label={t(language, 'infra.removeField')}
               >
                 <Icon name="trash" size={13} />
               </button>
@@ -140,6 +140,7 @@ function EntitySections({
 }) {
   const sectionForType =
     type === 'datacenter' ? 'datacenters' : type === 'cluster' ? 'clusters' : 'hosts';
+  const typeLabel = t(language, `infra.type.${type}`);
   const addField = () =>
     onChange({
       customFields: [
@@ -168,9 +169,7 @@ function EntitySections({
         <Toggle
           checked={note.include}
           onChange={onToggle}
-          label={t(language, 'infra.include', {
-            type: t(language, `infra.type.${type}`),
-          })}
+          label={t(language, 'infra.include', { type: typeLabel })}
         />
       </div>
       <div className="entity-body">
@@ -181,7 +180,7 @@ function EntitySections({
           onAddField={addField}
           onUpdateField={updateField}
           onRemoveField={removeField}
-          typeLabel={t(language, `infra.type.${type}`)}
+          typeLabel={typeLabel}
         />
         <div className="entity-side">
           <div className="mini-kpis">
@@ -196,7 +195,7 @@ function EntitySections({
             section={sectionForType}
             entityType={type}
             entityId={name}
-            label={t(language, 'infra.screenshots', { type })}
+            label={t(language, 'infra.screenshots', { type: typeLabel })}
           />
         </div>
       </div>
@@ -213,6 +212,19 @@ function DataBrowser() {
   const query = search.toLowerCase();
   const matches = (values: Array<string | number>) =>
     values.some((value) => String(value).toLowerCase().includes(query));
+  const powerStateLabel = (value: string) => {
+    const key = value.toLowerCase();
+    if (key === 'poweredon') return t(language, 'state.poweredOn');
+    if (key === 'poweredoff') return t(language, 'state.poweredOff');
+    if (key === 'suspended') return t(language, 'state.suspended');
+    return value || '—';
+  };
+  const toolsStatusLabel = (value: string) => {
+    if (value === 'toolsOk') return t(language, 'report.tools.current');
+    if (value === 'toolsOld') return t(language, 'report.tools.outdated');
+    if (value === 'toolsNotInstalled') return t(language, 'report.tools.missing');
+    return t(language, 'report.tools.unknown');
+  };
   const tabs = [
     ['vms', 'infra.data.vms', dataset.vms.length],
     ['hosts', 'infra.data.hosts', dataset.hosts.length],
@@ -281,14 +293,14 @@ function DataBrowser() {
                 .map((vm) => (
                   <tr key={vm.id}>
                     <td>{vm.name}</td>
-                    <td>{vm.powerState}</td>
+                    <td>{powerStateLabel(vm.powerState)}</td>
                     <td>{vm.cluster}</td>
                     <td>{vm.host}</td>
                     <td>{vm.cpus}</td>
                     <td>{formatMiB(vm.memoryMiB, language)}</td>
                     <td>{formatMiB(vm.provisionedMiB, language)}</td>
                     <td>{vm.primaryIp || '—'}</td>
-                    <td>{vm.toolsStatus || '—'}</td>
+                    <td>{vm.toolsStatus ? toolsStatusLabel(vm.toolsStatus) : '—'}</td>
                   </tr>
                 ))}
             </tbody>
@@ -434,7 +446,7 @@ function DataBrowser() {
                     <td>{snapshot.cluster}</td>
                     <td>{formatMiB(snapshot.totalSizeMiB, language)}</td>
                     <td>{snapshot.createdAt ? new Date(snapshot.createdAt).toISOString().slice(0, 10) : '—'}</td>
-                    <td>{snapshot.state}</td>
+                    <td>{snapshot.state ? powerStateLabel(snapshot.state) : '—'}</td>
                   </tr>
                 ))}
             </tbody>
@@ -546,7 +558,7 @@ export function InfrastructurePage() {
         <EmptyState
           icon={<Icon name="server" size={24} />}
           title={t(language, 'app.importFirst')}
-          description="The cluster and host notes are linked to the imported RVTools inventory."
+          description={t(language, 'infra.importFirstDescription')}
           action={
             <button type="button" className="btn primary" onClick={() => setPage('import')}>
               <Icon name="upload" size={16} /> {t(language, 'nav.import')}

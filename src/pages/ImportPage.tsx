@@ -39,10 +39,14 @@ export function ImportPage() {
     setBusy(true);
     setError(null);
     try {
-      const parsed = await parseRvtoolsFile(file);
+      const parsed = await parseRvtoolsFile(file, language);
       setDataset(parsed);
       showToast(
-        `Imported ${parsed.vms.length} VMs, ${parsed.hosts.length} hosts and ${parsed.clusters.length} clusters.`,
+        t(language, 'import.success', {
+          vms: parsed.vms.length,
+          hosts: parsed.hosts.length,
+          clusters: parsed.clusters.length,
+        }),
         'success',
       );
       setPage('setup');
@@ -220,10 +224,7 @@ export function ImportPage() {
             <div className="panel-head">
               <div>
                 <h2>{t(language, 'import.supported')}</h2>
-                <p>
-                  RVTools 4.x exports are normalised into a local report model. Missing optional sheets
-                  are noted; the workbook itself is not uploaded or stored.
-                </p>
+                <p>{t(language, 'import.supportedHint')}</p>
               </div>
             </div>
             <div className="expected-sheets">

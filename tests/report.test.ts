@@ -84,10 +84,15 @@ describe('report metrics', () => {
 describe('localised defaults', () => {
   it('translates the shipped report title, subtitle and classification for Swedish', () => {
     const settings = localizeReportDefaults({ ...defaultSettings(), language: 'sv' });
-    expect(settings.title).toBe('vSphere-miljörapport');
+    expect(settings.title).toBe('vSphere Documentation');
     expect(settings.subtitle).toBe('Infrastrukturutvärdering och driftöversikt');
     expect(settings.classification).toBe('Konfidentiellt — Kund');
     expect(settings.documentControl.find((row) => row.id === 'status')?.value).toBe('Utkast');
+  });
+
+  it('migrates the previous Swedish default title', () => {
+    const legacy = { ...defaultSettings(), language: 'sv' as const, title: 'vSphere-miljörapport' };
+    expect(localizeReportDefaults(legacy).title).toBe('vSphere Documentation');
   });
 
   it('does not overwrite custom customer text', () => {
@@ -133,7 +138,7 @@ describe('report document', () => {
     const visible = JSON.stringify(
       swedish.sections.map((section) => ({ title: section.title, blocks: section.blocks })),
     );
-    expect(swedish.meta.title).toBe('vSphere-miljörapport');
+    expect(swedish.meta.title).toBe('vSphere Documentation');
     expect(visible).not.toMatch(/tolkades lokalt|RVTools-arbetsboken|Datakällor|Om rapporten|normaliserades/i);
     expect(visible).not.toMatch(/Generated with|Data sources|About this report|normalised/i);
   });
@@ -224,6 +229,28 @@ describe('report document', () => {
     expect(xml).not.toContain('About this report');
   });
 
+  it('localises Word export labels and metadata in Swedish', async () => {
+    const document = buildReportDocument({
+      snapshot: {
+        ...workspace,
+        settings: {
+          ...workspace.settings,
+          language: 'sv',
+          customerName: 'Svenska Testbolaget AB',
+        },
+      },
+    })!;
+    const blob = await buildDocxBlob(document, { images: new Map(), diagrams: new Map() });
+    const zip = await JSZip.loadAsync(blob);
+    const xml = await zip.file('word/document.xml')!.async('string');
+    expect(xml).toContain('Innehåll');
+    expect(xml).toContain('Sammanfattning');
+    expect(xml).toContain('Upprättad av');
+    expect(xml).not.toContain('>Contents<');
+    const core = await zip.file('docProps/core.xml')!.async('string');
+    expect(core).toContain('Rapport för Svenska Testbolaget AB');
+  });
+
   it('translates generated diagram summaries in Swedish', () => {
     const coverage = veeamCoverage(workspace.dataset!, workspace.veeam.jobs);
     const diagrams = buildDiagramSet(
@@ -239,7 +266,7 @@ describe('report document', () => {
     expect(svg).not.toContain('4 hosts');
     const veeamSvg = diagrams.veeam ? diagramToSvg(diagrams.veeam) : '';
     expect(veeamSvg).toContain('jobb');
-    expect(veeamSvg).toContain('refererade');
+    expect(veeamSvg).toContain('täckta');
   });
 
   it('renders a datacenter section with notes and custom fields', () => {

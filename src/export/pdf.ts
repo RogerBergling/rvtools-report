@@ -3,15 +3,20 @@ import type { ReportBlock, ReportDocument } from '../report/types';
 import { t } from '../lib/i18n';
 import { formatDate, sanitizeFilename } from '../lib/format';
 import { wrapCodeLines } from '../report/code';
-import { runbookLanguageLabel } from '../domain/runbooks';
 
 const CONTENT_WIDTH = 523;
 
 type PdfNode = Record<string, unknown>;
 
-function imageNode(asset: ImageAsset | undefined, key: string, maxWidth: number, maxHeight: number): PdfNode {
+function imageNode(
+  asset: ImageAsset | undefined,
+  key: string,
+  maxWidth: number,
+  maxHeight: number,
+  language: ReportDocument['meta']['language'],
+): PdfNode {
   if (!asset) {
-    return { text: 'Image unavailable', fontSize: 7, italics: true, color: '#94a3b8' };
+    return { text: t(language, 'report.imageUnavailable'), fontSize: 7, italics: true, color: '#94a3b8' };
   }
   const ratio = asset.height / Math.max(1, asset.width);
   let width = maxWidth;
@@ -159,7 +164,11 @@ function calloutNode(
   };
 }
 
-function blocksToPdf(blocks: ReportBlock[], assets: ReportAssets): PdfNode[] {
+function blocksToPdf(
+  blocks: ReportBlock[],
+  assets: ReportAssets,
+  language: ReportDocument['meta']['language'],
+): PdfNode[] {
   const nodes: PdfNode[] = [];
   for (const block of blocks) {
     switch (block.type) {
@@ -205,7 +214,7 @@ function blocksToPdf(blocks: ReportBlock[], assets: ReportAssets): PdfNode[] {
               return {
                 width: '*',
                 stack: [
-                  imageNode(asset, key, 245, 260),
+                  imageNode(asset, key, 245, 260, language),
                   { text: item.caption, fontSize: 6.8, color: '#64748b', margin: [0, 3, 0, 0] },
                   ...(item.notes
                     ? [{ text: item.notes, fontSize: 7, color: '#334155', margin: [0, 2, 0, 0] }]
@@ -224,7 +233,7 @@ function blocksToPdf(blocks: ReportBlock[], assets: ReportAssets): PdfNode[] {
         const asset = assets.diagrams.get(block.diagram.id);
         nodes.push({
           stack: [
-            imageNode(asset, `diagram-${block.diagram.id}`, CONTENT_WIDTH, 590),
+            imageNode(asset, `diagram-${block.diagram.id}`, CONTENT_WIDTH, 590, language),
             ...(block.caption
               ? [{ text: block.caption, fontSize: 6.8, color: '#64748b', margin: [0, 4, 0, 0] }]
               : []),
@@ -245,7 +254,7 @@ function blocksToPdf(blocks: ReportBlock[], assets: ReportAssets): PdfNode[] {
       case 'code': {
         const codeLines = wrapCodeLines(block.code, 118);
         nodes.push({
-          text: runbookLanguageLabel(block.language),
+          text: t(language, `runbook.lang.${block.language}`).toUpperCase(),
           fontSize: 6.5,
           bold: true,
           color: '#64748b',
@@ -305,7 +314,7 @@ export async function buildPdfBlob(
     const logo = report.meta.logoAttachmentId ? assets.images.get(report.meta.logoAttachmentId) : null;
     content.push({
       columns: [
-        logo ? imageNode(logo, 'report-logo', 180, 62) : { text: '' },
+        logo ? imageNode(logo, 'report-logo', 180, 62, language) : { text: '' },
         {
           text: report.meta.classification,
           alignment: 'right',
@@ -415,7 +424,7 @@ export async function buildPdfBlob(
       canvas: [{ type: 'line', x1: 0, y1: 0, x2: CONTENT_WIDTH, y2: 0, lineWidth: 0.8, lineColor: accent }],
       margin: [0, 0, 0, 9],
     });
-    content.push(...blocksToPdf(section.blocks, assets));
+    content.push(...blocksToPdf(section.blocks, assets, language));
   });
 
   const definition = {

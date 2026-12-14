@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Language } from '../domain/types';
 import { diagramToSvg } from '../diagrams';
-import { runbookLanguageLabel } from '../domain/runbooks';
 import { formatDate } from '../lib/format';
 import { t } from '../lib/i18n';
 import type { ReportBlock, ReportDocument, ReportSection } from './types';
@@ -52,7 +51,15 @@ function ParagraphBlock({ block }: { block: Extract<ReportBlock, { type: 'paragr
   );
 }
 
-function Blocks({ blocks, images }: { blocks: ReportBlock[]; images: Map<string, string> }) {
+function Blocks({
+  blocks,
+  images,
+  language,
+}: {
+  blocks: ReportBlock[];
+  images: Map<string, string>;
+  language: Language;
+}) {
   return (
     <>
       {blocks.map((block, index) => {
@@ -144,7 +151,7 @@ function Blocks({ blocks, images }: { blocks: ReportBlock[]; images: Map<string,
                     {images.get(item.attachmentId) ? (
                       <img src={images.get(item.attachmentId)} alt={item.alt} loading="lazy" />
                     ) : (
-                      <div className="report-image-missing">Image unavailable</div>
+                      <div className="report-image-missing">{t(language, 'report.imageUnavailable')}</div>
                     )}
                     <figcaption>{item.caption}</figcaption>
                     {item.notes ? <p className="report-image-note">{item.notes}</p> : null}
@@ -172,7 +179,7 @@ function Blocks({ blocks, images }: { blocks: ReportBlock[]; images: Map<string,
             return (
               <figure className="report-code" key={key}>
                 <div className="report-code-head">
-                  <span>{runbookLanguageLabel(block.language)}</span>
+                  <span>{t(language, `runbook.lang.${block.language}`)}</span>
                 </div>
                 <pre>
                   <code>{block.code}</code>
@@ -290,7 +297,7 @@ export function ReportPreview({ document, images }: ReportPreviewProps) {
             key={section.id}
           >
             <SectionHeading section={section} number={number} language={meta.language} />
-            <Blocks blocks={section.blocks} images={images} />
+            <Blocks blocks={section.blocks} images={images} language={meta.language} />
           </section>
         );
       })}

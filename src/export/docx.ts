@@ -29,7 +29,6 @@ import type { ReportBlock, ReportDocument } from '../report/types';
 import { t } from '../lib/i18n';
 import { formatDate, sanitizeFilename } from '../lib/format';
 import { wrapCodeLines } from '../report/code';
-import { runbookLanguageLabel } from '../domain/runbooks';
 import { dataUrlToUint8Array } from '../lib/download';
 
 const PAGE_WIDTH = 11906;
@@ -325,9 +324,10 @@ function imageRun(
   maxWidth: number,
   maxHeight: number,
   alt: string,
+  language: ReportDocument['meta']['language'],
 ): Paragraph {
   if (!asset) {
-    return paragraph('Image unavailable', { italics: true, color: COLORS.muted, size: 15 });
+    return paragraph(t(language, 'report.imageUnavailable'), { italics: true, color: COLORS.muted, size: 15 });
   }
   const ratio = asset.height / Math.max(1, asset.width);
   let width = maxWidth;
@@ -493,7 +493,7 @@ function blocksToDocx(
                 right: { style: BorderStyle.NONE, size: 0, color: COLORS.white },
               },
               children: [
-                imageRun(asset, 270, 230, item.alt),
+                imageRun(asset, 270, 230, item.alt, language),
                 new Paragraph({
                   spacing: { after: item.notes ? 30 : 80 },
                   children: [textRun(item.caption, { size: 14, color: COLORS.muted, italics: true })],
@@ -534,6 +534,7 @@ function blocksToDocx(
             CONTENT_WIDTH / 15,
             560,
             block.title,
+            language,
           ),
         );
         if (block.caption) {
@@ -558,7 +559,7 @@ function blocksToDocx(
             spacing: { before: 40, after: 20 },
             children: [
               new TextRun({
-                text: runbookLanguageLabel(block.language).toUpperCase(),
+                text: t(language, `runbook.lang.${block.language}`).toUpperCase(),
                 bold: true,
                 size: 13,
                 color: COLORS.muted,
@@ -595,7 +596,6 @@ function blocksToDocx(
         break;
     }
   }
-  void language;
   return children;
 }
 
@@ -608,7 +608,7 @@ function coverChildren(report: ReportDocument, assets: ReportAssets): FileChild[
   const coverKpis = coverSection?.blocks.find((block) => block.type === 'kpis');
   const children: FileChild[] = [];
   if (logo) {
-    children.push(imageRun(logo, 170, 60, meta.customer));
+    children.push(imageRun(logo, 170, 60, meta.customer, language));
   } else {
     children.push(new Paragraph({ spacing: { after: 30 }, children: [] }));
   }
@@ -745,7 +745,7 @@ export async function buildDocxBlob(
       spacing: { after: 140 },
       children: [textRun(t(language, 'preview.contents'), { size: 36, bold: true, color: COLORS.ink })],
     }),
-    new TableOfContents('Contents', {
+    new TableOfContents(t(language, 'preview.contents'), {
       hyperlink: true,
       headingStyleRange: '1-2',
       beginDirty: true,
@@ -793,7 +793,7 @@ export async function buildDocxBlob(
     title: report.meta.title,
     subject: report.meta.subtitle,
     creator: report.meta.preparedBy,
-    description: `Report for ${report.meta.customer}`,
+    description: t(language, 'export.description', { customer: report.meta.customer }),
     keywords: `VMware, vSphere, ${report.meta.customer}`,
     features: { updateFields: true },
     styles: {

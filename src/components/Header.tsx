@@ -42,7 +42,7 @@ export function Header() {
       downloadBlob(result.blob, result.filename);
       showToast(
         result.missingImages.length > 0
-          ? `${t(language, 'app.configExported')} · ${result.missingImages.length} image(s) missing`
+          ? `${t(language, 'app.configExported')} · ${t(language, 'app.configImagesMissing', { count: result.missingImages.length })}`
           : t(language, 'app.configExported'),
         result.missingImages.length > 0 ? 'warning' : 'success',
       );
@@ -68,7 +68,7 @@ export function Header() {
       }
       showToast(
         imported.warnings.length > 0
-          ? `${t(language, 'app.configImported')} · ${imported.warnings.length} warning(s)`
+          ? `${t(language, 'app.configImported')} · ${t(language, 'app.configWarnings', { count: imported.warnings.length })}`
           : t(language, 'app.configImported'),
         imported.warnings.length > 0 ? 'warning' : 'success',
       );
@@ -200,7 +200,7 @@ export function Header() {
           />
         </div>
       </div>
-      <nav className="app-nav" aria-label="Workflow">
+      <nav className="app-nav" aria-label={t(language, 'app.workflowNav')}>
         {NAV.map((item, index) => (
           <button
             type="button"

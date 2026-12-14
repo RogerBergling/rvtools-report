@@ -1,5 +1,5 @@
 import JSZip from 'jszip';
-import type { Dataset, ReportSettings, VeeamCoverage, VeeamJob } from '../domain/types';
+import type { Dataset, Language, ReportSettings, VeeamCoverage, VeeamJob } from '../domain/types';
 import {
   buildDiagramSet,
   diagramFilename,
@@ -9,6 +9,7 @@ import {
 } from '../diagrams';
 import { downloadBlob } from '../lib/download';
 import { sanitizeFilename } from '../lib/format';
+import { t } from '../lib/i18n';
 
 export function availableDiagrams(
   dataset: Dataset,
@@ -28,6 +29,7 @@ export function availableDiagrams(
 export async function buildDiagramArchive(
   datasets: DiagramModel[],
   reportName: string,
+  language: Language = 'en',
 ): Promise<{ blob: Blob; filename: string }> {
   const zip = new JSZip();
   const folder = zip.folder('diagrams');
@@ -38,19 +40,7 @@ export async function buildDiagramArchive(
   }
   zip.file(
     'README.txt',
-    [
-      'RVTools Report — editable diagrams',
-      '',
-      'Open the .drawio files with diagrams.net (app.diagrams.net), draw.io Desktop or the',
-      'draw.io integration in your editor. The XML is uncompressed and editable.',
-      '',
-      'The SVG files are previews rendered by RVTools Report and can be inserted into',
-      'documents. They are generated from the RVTools export and the manually entered',
-      'Veeam job data.',
-      '',
-      'These diagrams may contain internal hostnames, IP addresses and topology.',
-      'Handle them according to the report classification.',
-    ].join('\n'),
+    [t(language, 'drawio.readmeTitle'), '', t(language, 'drawio.readmeBody')].join('\n'),
   );
   const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
   return {
@@ -62,7 +52,8 @@ export async function buildDiagramArchive(
 export async function exportDiagramArchive(
   diagrams: DiagramModel[],
   reportName: string,
+  language: Language = 'en',
 ): Promise<void> {
-  const archive = await buildDiagramArchive(diagrams, reportName);
+  const archive = await buildDiagramArchive(diagrams, reportName, language);
   downloadBlob(archive.blob, archive.filename);
 }

@@ -68,7 +68,7 @@ export function SetupPage() {
         <EmptyState
           icon={<Icon name="file" size={24} />}
           title={t(language, 'app.importFirst')}
-          description="Import an RVTools workbook or load the synthetic demo to configure the report."
+          description={t(language, 'setup.emptyDescription')}
           action={
             <button type="button" className="btn primary" onClick={() => setPage('import')}>
               <Icon name="upload" size={16} /> {t(language, 'nav.import')}
@@ -87,7 +87,11 @@ export function SetupPage() {
         showToast(t(language, 'drawio.noData'), 'warning');
         return;
       }
-      const archive = await buildDiagramArchive(diagrams, settings.customerName || settings.title);
+      const archive = await buildDiagramArchive(
+        diagrams,
+        settings.customerName || settings.title,
+        settings.language,
+      );
       downloadBlob(archive.blob, archive.filename);
       showToast(t(language, 'drawio.downloaded'), 'success');
     } catch {
@@ -146,7 +150,7 @@ export function SetupPage() {
           </>
         }
       />
-      <div className="tabs" role="tablist" aria-label="Report setup">
+      <div className="tabs" role="tablist" aria-label={t(language, 'setup.tablistLabel')}>
         {[
           ['basics', 'setup.tab.basics'],
           ['sections', 'setup.tab.sections'],
@@ -280,7 +284,7 @@ export function SetupPage() {
                   updateSettings({
                     documentControl: [
                       ...settings.documentControl,
-                      { id: newId(), label: 'Field', value: '' },
+                      { id: newId(), label: t(language, 'setup.documentControl.field'), value: '' },
                     ],
                   })
                 }
@@ -294,8 +298,8 @@ export function SetupPage() {
                   <input
                     className="input"
                     value={row.label}
-                    aria-label="Document control label"
-                    placeholder="Label"
+                    aria-label={t(language, 'setup.documentControl.labelAria')}
+                    placeholder={t(language, 'setup.documentControl.labelPlaceholder')}
                     onChange={(event) =>
                       updateSettings({
                         documentControl: settings.documentControl.map((item) =>
@@ -307,8 +311,8 @@ export function SetupPage() {
                   <input
                     className="input"
                     value={row.value}
-                    aria-label="Document control value"
-                    placeholder="Value"
+                    aria-label={t(language, 'setup.documentControl.valueAria')}
+                    placeholder={t(language, 'setup.documentControl.valuePlaceholder')}
                     onChange={(event) =>
                       updateSettings({
                         documentControl: settings.documentControl.map((item) =>
@@ -325,7 +329,7 @@ export function SetupPage() {
                         documentControl: settings.documentControl.filter((item) => item.id !== row.id),
                       })
                     }
-                    aria-label={`Remove ${row.label}`}
+                    aria-label={`${t(language, 'app.remove')} ${row.label}`}
                   >
                     <Icon name="trash" size={14} />
                   </button>
@@ -334,9 +338,8 @@ export function SetupPage() {
             </div>
             <hr className="divider" />
             <div className="callout">
-              <strong>Local-first by design.</strong> The app has no backend. The workbook is parsed in
-              this tab; notes, screenshots and the report configuration are stored in IndexedDB. Export
-              a config archive before switching browser or device.
+              <strong>{t(language, 'setup.localFirstTitle')}</strong>{' '}
+              {t(language, 'setup.localFirstBody')}
             </div>
           </div>
         </div>
@@ -538,7 +541,7 @@ export function SetupPage() {
             checked={settings.autoSummary}
             onChange={(checked) => updateSettings({ autoSummary: checked })}
             label={t(language, 'setup.narrative.auto')}
-            hint="Facts are generated from the filtered RVTools data and Veeam coverage."
+            hint={t(language, 'setup.narrative.autoHint')}
           />
           <div className="form-grid" style={{ marginTop: 12 }}>
             <div className="field span-2">
@@ -617,7 +620,7 @@ export function SetupPage() {
                   className="input"
                   style={{ maxWidth: 140 }}
                   value={settings.accentColor}
-                  aria-label="Accent hex colour"
+                  aria-label={t(language, 'setup.branding.accentAria')}
                   onChange={(event) => {
                     const value = event.target.value;
                     if (/^#[0-9a-f]{0,6}$/i.test(value)) {
@@ -639,7 +642,7 @@ export function SetupPage() {
                 </button>
               </div>
               <p className="field-hint">
-                Used for cover accents, section rules, KPI labels and diagram highlights.
+                {t(language, 'setup.branding.accentHint')}
               </p>
             </div>
           </div>
@@ -669,12 +672,14 @@ export function SetupPage() {
                     <div className="diagram-name">{t(language, labelKey)}</div>
                     <div className="diagram-sub">
                       {key === 'environment'
-                        ? `${dataset.clusters.length} clusters · ${dataset.hosts.length} hosts`
+                        ? `${t(language, 'drawio.unit.clusters', { count: dataset.clusters.length })} · ${t(language, 'drawio.unit.hosts', { count: dataset.hosts.length })}`
                         : key === 'storage'
-                          ? `${dataset.datastores.length} datastores`
+                          ? t(language, 'drawio.unit.datastores', { count: dataset.datastores.length })
                           : key === 'network'
-                            ? `${dataset.portGroups.length} port groups`
-                            : `${jobs.filter((job) => job.include).length} Veeam jobs`}
+                            ? t(language, 'drawio.unit.portgroups', { count: dataset.portGroups.length })
+                            : t(language, 'drawio.unit.jobs', {
+                                count: jobs.filter((job) => job.include).length,
+                              })}
                     </div>
                   </div>
                   <Toggle

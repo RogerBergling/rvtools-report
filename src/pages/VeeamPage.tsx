@@ -45,7 +45,7 @@ function TagListInput({
       <input
         className="input"
         value={text}
-        placeholder="backup-app, daily"
+        placeholder={t(language, 'veeam.sourceTagsPlaceholder')}
         aria-label={t(language, 'veeam.sourceTags')}
         onChange={(event) => setText(event.target.value)}
         onBlur={commit}
@@ -163,7 +163,7 @@ function JobCard({
             <input
               className="input"
               value={job.schedule}
-              placeholder="Every 4 hours"
+              placeholder={t(language, 'veeam.schedulePlaceholder')}
               onChange={(event) => updateJob(job.id, { schedule: event.target.value })}
             />
           </div>
@@ -239,7 +239,7 @@ function JobCard({
             <input
               className="input"
               value={job.destinationPlatform}
-              placeholder="VMware vSphere 8 / repository"
+              placeholder={t(language, 'veeam.platformRepoPlaceholder')}
               onChange={(event) => updateJob(job.id, { destinationPlatform: event.target.value })}
             />
           </div>
@@ -276,7 +276,7 @@ function JobCard({
             <input
               className="input"
               value={job.retention}
-              placeholder="7 restore points"
+              placeholder={t(language, 'veeam.retentionPlaceholder')}
               onChange={(event) => updateJob(job.id, { retention: event.target.value })}
             />
           </div>
@@ -459,7 +459,7 @@ export function VeeamPage() {
     addVeeamJob(
       newVeeamJob({
         type,
-        name: type === 'backupCopy' ? 'New backup copy job' : 'New replication job',
+        name: t(language, type === 'backupCopy' ? 'veeam.newBackupCopyJob' : 'veeam.newReplicationJob'),
       }),
     );
     showToast(t(language, 'veeam.jobAdded'), 'success');
@@ -480,7 +480,7 @@ export function VeeamPage() {
         <EmptyState
           icon={<Icon name="veeam" size={24} />}
           title={t(language, 'app.importFirst')}
-          description="Veeam jobs are linked to the VM inventory in scope."
+          description={t(language, 'veeam.importFirstDescription')}
           action={
             <button type="button" className="btn primary" onClick={() => setPage('import')}>
               <Icon name="upload" size={16} /> {t(language, 'nav.import')}
@@ -501,7 +501,11 @@ export function VeeamPage() {
         showToast(t(language, 'drawio.noData'), 'warning');
         return;
       }
-      const archive = await buildDiagramArchive(diagrams, settings.customerName || settings.title);
+      const archive = await buildDiagramArchive(
+        diagrams,
+        settings.customerName || settings.title,
+        settings.language,
+      );
       downloadBlob(archive.blob, archive.filename);
     } catch {
       showToast(t(language, 'error.export'), 'danger');

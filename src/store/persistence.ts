@@ -3,6 +3,7 @@ import { useWorkspace, selectSnapshot } from './workspace';
 import { useUi } from './ui';
 import { loadWorkspaceSnapshot, saveWorkspaceSnapshot } from '../lib/db';
 import { validateWorkspaceSnapshot } from '../lib/validation';
+import { t } from '../lib/i18n';
 
 export function usePersistence(): void {
   useEffect(() => {
@@ -16,13 +17,13 @@ export function usePersistence(): void {
             const validated = validateWorkspaceSnapshot(snapshot);
             useWorkspace.getState().hydrate(validated.snapshot);
           } catch {
-            useUi.getState().showToast('The locally saved workspace could not be restored.', 'danger');
+            useUi.getState().showToast(t(useWorkspace.getState().settings.language, 'error.restoreWorkspace'), 'danger');
           }
         }
       } catch {
         useUi
           .getState()
-          .showToast('Local browser storage is unavailable; changes will not survive a reload.', 'warning');
+          .showToast(t(useWorkspace.getState().settings.language, 'error.storageUnavailable'), 'warning');
       } finally {
         if (!cancelled) useWorkspace.getState().setHydrated(true);
       }

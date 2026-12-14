@@ -14,6 +14,8 @@ export const APP_VERSION = '0.1.0';
 
 export const DEFAULT_ACCENT = '#0f766e';
 
+const LEGACY_DEFAULT_TITLES = ['vSphere-miljörapport'];
+
 const DEFAULT_REPORT_COPY: Record<
   Language,
   {
@@ -34,7 +36,7 @@ const DEFAULT_REPORT_COPY: Record<
     },
   },
   sv: {
-    title: 'vSphere-miljörapport',
+    title: 'vSphere Documentation',
     subtitle: 'Infrastrukturutvärdering och driftöversikt',
     classification: 'Konfidentiellt — Kund',
     documentControl: {
@@ -53,7 +55,9 @@ const DEFAULT_REPORT_COPY: Record<
 export function localizeReportDefaults(settings: ReportSettings): ReportSettings {
   const target = DEFAULT_REPORT_COPY[settings.language];
   const other = DEFAULT_REPORT_COPY[settings.language === 'sv' ? 'en' : 'sv'];
-  const useTitle = !settings.title || [other.title, target.title].includes(settings.title);
+  const useTitle =
+    !settings.title ||
+    [other.title, target.title, ...LEGACY_DEFAULT_TITLES].includes(settings.title);
   const useSubtitle =
     !settings.subtitle || [other.subtitle, target.subtitle].includes(settings.subtitle);
   const useClassification =
