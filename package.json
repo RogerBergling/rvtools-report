@@ -18,11 +18,11 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
-    "docx": "9.16.2",
+    "docx": "9.17.0",
     "jszip": "3.10.2",
-    "pdfmake": "0.2.20",
-    "react": "19.2.9",
-    "react-dom": "19.2.9",
+    "pdfmake": "0.3.16",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "zod": "4.6.7",
     "zustand": "5.1.0"
   },
@@ -31,8 +31,8 @@
     "@resvg/resvg-js": "2.6.2",
     "@types/node": "24.10.1",
     "@types/pdfmake": "0.2.13",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "5.2.0",
     "eslint": "9.39.5",
     "eslint-plugin-react-hooks": "7.1.1",
