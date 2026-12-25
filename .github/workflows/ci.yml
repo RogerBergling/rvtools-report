@@ -67,6 +67,7 @@ jobs:
         with:
           image-ref: rvtools-report:test
           format: table
+          scanners: vuln
           vuln-type: os,library
           severity: HIGH,CRITICAL
           ignore-unfixed: true
